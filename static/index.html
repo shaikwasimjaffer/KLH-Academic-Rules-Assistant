@@ -113,11 +113,36 @@
       top: 50%;
       transform: translate(-50%, -50%);
       height: 44px;
-      width: auto;
-      object-fit: contain;
+      width: 189px;
+      aspect-ratio: 1341 / 312;
       pointer-events: none;
-      /* Subtle light halo so the original dark navy lettering stays crisp on the navy navbar */
-      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.92)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.25));
+      /* Luminous high-contrast gradient tuned against dark navy (#08152b) */
+      background: linear-gradient(
+        110deg,
+        #f6d984 0%,
+        #ff8a65 20%,
+        #f472b6 38%,
+        #a78bfa 56%,
+        #67e8f9 74%,
+        #f8fafc 88%,
+        #f6d984 100%
+      );
+      background-size: 300% 100%;
+      animation: genesisGradientFlow 8s linear infinite;
+      -webkit-mask-image: url("/static/genesis-logo.png?v=2");
+      mask-image: url("/static/genesis-logo.png?v=2");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    @keyframes genesisGradientFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
     }
 
     @media (max-width: 960px) {
@@ -1102,7 +1127,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .msg, .float-note, .typing span, .mic-btn.recording::after, .mic-btn.transcribing .mic-spinner { animation: none !important; }
+      .msg, .float-note, .typing span, .mic-btn.recording::after, .mic-btn.transcribing .mic-spinner, .genesis-center-logo { animation: none !important; }
     }
   </style>
 </head>
@@ -1116,7 +1141,7 @@
         <h1>KLH Academic Rules Assistant</h1>
       </div>
     </div>
-    <img class="genesis-center-logo" src="/static/genesis-logo.png?v=2" alt="GENesis AI" />
+    <span class="genesis-center-logo" role="img" aria-label="GENesis AI"></span>
     <div class="header-actions">
       <button class="hdr-btn" id="sourcePdfBtn" type="button">Source PDF</button>
       <button class="hdr-btn" id="clearBtn" type="button" title="Start a new session">Clear</button>
