@@ -3,187 +3,471 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KLH Academic Rules Assistant</title>
+  <title>KLH Academic Rules Assistant · Y25 B.Tech. AI &amp; DS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f6f7fb;
+      --navy: #0c1f3d;
+      --navy-deep: #08152b;
+      --navy-soft: #173059;
+      --crimson: #a61c22;
+      --crimson-dark: #841419;
+      --crimson-soft: #fdf2f2;
+      --gold: #c89b3c;
+      --gold-soft: #fbf6e9;
+      --teal: #0f766e;
+      --parchment: #f6f4ee;
       --surface: #ffffff;
-      --surface-alt: #f0f2f8;
-      --border: #e2e6f0;
-      --text: #162033;
-      --muted: #5c6b82;
-      --primary: #b91c1c;      /* KLH crimson accent */
-      --primary-dark: #991b1b;
-      --primary-soft: #fef2f2;
-      --navy: #0f2547;
+      --surface-tint: #f1eee7;
+      --border: #e1ddd3;
+      --border-strong: #cbc5b8;
+      --text: #182230;
+      --muted: #5a6678;
       --success-bg: #ecfdf5;
       --success-text: #065f46;
+      --success-border: #a7f3d0;
       --warn-bg: #fffbeb;
       --warn-text: #92400e;
       --warn-border: #fde68a;
-      --shadow: 0 8px 28px rgba(15, 37, 71, 0.08);
-      --radius: 14px;
+      --shadow-sm: 0 2px 8px rgba(12, 31, 61, 0.06);
+      --shadow-md: 0 10px 30px rgba(12, 31, 61, 0.10);
+      --shadow-lg: 0 22px 54px -18px rgba(8, 21, 43, 0.45);
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html, body {
+      height: 100%;
+    }
+
     body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
+      background: var(--parchment);
       color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Header */
+    /* ── Top University Masthead ────────────────────────────────────────── */
     header {
-      background: var(--navy);
+      background: var(--navy-deep);
       color: #fff;
-      padding: 14px 24px;
-      border-bottom: 3px solid var(--primary);
+      padding: 12px 24px;
+      border-bottom: 2px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 40;
+      box-shadow: 0 4px 18px rgba(8, 21, 43, 0.22);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
     }
 
-    .brand img {
+    .brand-seal {
       height: 40px;
       width: 40px;
-      object-fit: cover;
-      border-radius: 8px;
+      border-radius: 10px;
+      overflow: hidden;
       background: #fff;
       padding: 2px;
+      border: 1px solid rgba(200, 155, 60, 0.65);
+      flex-shrink: 0;
+    }
+
+    .brand-seal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
     }
 
     .brand-text h1 {
-      font-size: 1.08rem;
-      font-weight: 700;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.18rem;
+      font-weight: 600;
       letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-text p {
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: #cbd5e1;
       margin-top: 2px;
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.76rem;
-      font-weight: 500;
-      padding: 6px 12px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #e2e8f0;
       white-space: nowrap;
     }
 
     .status-dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22);
     }
 
-    /* Main Layout */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 20px 16px 120px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .welcome-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow);
-    }
-
-    .welcome-card h2 {
-      font-size: 1.25rem;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-
-    .welcome-card p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
-    }
-
-    .chips-label {
-      margin-top: 16px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--navy);
-      font-size: 0.82rem;
+    .hdr-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9;
+      font-size: 0.78rem;
       font-weight: 500;
-      padding: 7px 12px;
-      border-radius: 999px;
+      font-family: inherit;
       cursor: pointer;
+      text-decoration: none;
       transition: all 0.15s ease;
     }
 
-    .chip:hover {
-      background: var(--primary-soft);
-      border-color: var(--primary);
-      color: var(--primary-dark);
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(200, 155, 60, 0.7);
     }
 
-    /* Messages */
+    /* ── Main Reading Room Container ────────────────────────────────────── */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 16px 116px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Interactive University Atrium Hero (Aquarium-Inspired Canvas) ─── */
+    .atrium {
+      position: relative;
+      width: 100%;
+      min-height: 430px;
+      border-radius: 26px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200, 155, 60, 0.18), transparent 60%),
+        radial-gradient(ellipse 65% 55% at 15% 100%, rgba(166, 28, 34, 0.22), transparent 65%),
+        linear-gradient(165deg, #0d2346 0%, #091933 55%, #071226 100%);
+      border: 1px solid rgba(200, 155, 60, 0.35);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 22px 30px;
+      user-select: none;
+      transition: min-height 0.4s ease, padding 0.4s ease;
+    }
+
+    body.has-chat .atrium {
+      min-height: 120px;
+      padding: 18px 22px;
+      border-radius: 18px;
+    }
+
+    body.has-chat .atrium-hero-content .hero-kicker,
+    body.has-chat .atrium-hero-content .hero-subtitle,
+    body.has-chat .atrium-hero-content .atrium-form,
+    body.has-chat .atrium-hero-content .atrium-hint,
+    body.has-chat .cluster-legend,
+    body.has-chat .chips-grid {
+      display: none;
+    }
+
+    body.has-chat .atrium-hero-content h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0;
+    }
+
+    #atriumCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Subtle architectural grid overlay for university drafting-room feel */
+    .atrium::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+
+    .atrium-hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.71rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f3d284;
+      background: rgba(200, 155, 60, 0.14);
+      border: 1px solid rgba(200, 155, 60, 0.38);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .atrium-hero-content h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: #ffffff;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .atrium-hero-content h2 em {
+      color: #f3d284;
+      font-style: italic;
+    }
+
+    .hero-subtitle {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: rgba(226, 232, 240, 0.85);
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+
+    /* Frosted Glass Prompt Bar (inspired by aquarium-prompt.tsx) */
+    .atrium-form {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 8px 8px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 42px -18px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .atrium-form:focus-within {
+      background: rgba(255, 255, 255, 0.17);
+      border-color: rgba(243, 210, 132, 0.78);
+      box-shadow: 0 18px 42px -16px rgba(0, 0, 0, 0.65), 0 0 0 3px rgba(200, 155, 60, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .atrium-form input {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      user-select: text;
+    }
+
+    .atrium-form input::placeholder {
+      color: rgba(226, 232, 240, 0.66);
+    }
+
+    .send-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(135deg, var(--crimson), #c92a30);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(166, 28, 34, 0.45);
+      transition: transform 0.14s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .send-circle:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .send-circle:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .send-circle:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Floating sent-bubble note animation */
+    .float-note {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      max-width: 82%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--navy-deep);
+      background: rgba(251, 246, 233, 0.94);
+      border: 1px solid rgba(200, 155, 60, 0.75);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      animation: floatUpNote 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @keyframes floatUpNote {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+      18% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      75% { opacity: 1; transform: translate(-50%, -92px) scale(1.02); }
+      100% { opacity: 0; transform: translate(-50%, -132px) scale(1.08); }
+    }
+
+    .atrium-hint {
+      margin-top: 12px;
+      font-size: 0.76rem;
+      color: rgba(203, 213, 225, 0.72);
+    }
+
+    /* Cluster Legend (mirrors the 4 academic "species" in the canvas) */
+    .cluster-legend {
+      position: relative;
+      z-index: 2;
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.74rem;
+      color: rgba(226, 232, 240, 0.82);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Quick Topic Chips */
+    .chips-grid {
+      position: relative;
+      z-index: 2;
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 720px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.16s ease;
+    }
+
+    .chip:hover {
+      background: rgba(200, 155, 60, 0.26);
+      border-color: rgba(243, 210, 132, 0.85);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ── Chat Transcript ────────────────────────────────────────────────── */
     .chat-list {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     .msg {
       display: flex;
       gap: 12px;
       align-items: flex-start;
-      animation: fadeIn 0.2s ease;
+      animation: slideIn 0.24s ease;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
@@ -192,35 +476,54 @@
     }
 
     .avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       flex-shrink: 0;
       background: #fff;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       object-fit: cover;
+      box-shadow: var(--shadow-sm);
     }
 
     .bubble {
-      max-width: 82%;
+      max-width: 84%;
       border-radius: var(--radius);
-      padding: 14px 18px;
-      line-height: 1.58;
+      padding: 15px 19px;
+      line-height: 1.62;
       font-size: 0.94rem;
     }
 
     .msg.user .bubble {
       background: var(--navy);
       color: #fff;
-      border-bottom-right-radius: 4px;
+      border-bottom-right-radius: 5px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(200, 155, 60, 0.25);
     }
 
     .msg.bot .bubble {
       background: var(--surface);
       border: 1px solid var(--border);
-      box-shadow: 0 3px 12px rgba(15, 37, 71, 0.05);
-      border-top-left-radius: 4px;
+      border-top-left-radius: 5px;
+      box-shadow: var(--shadow-md);
       width: 100%;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .meta-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
     }
 
     .badge {
@@ -231,12 +534,12 @@
       font-weight: 600;
       padding: 3px 9px;
       border-radius: 999px;
-      margin-bottom: 8px;
     }
 
     .badge.in-scope {
       background: var(--success-bg);
       color: var(--success-text);
+      border: 1px solid var(--success-border);
     }
 
     .badge.out-of-scope {
@@ -245,11 +548,50 @@
       border: 1px solid var(--warn-border);
     }
 
+    .timing-pill {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.69rem;
+      color: var(--muted);
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--surface-tint);
+      color: var(--navy);
+      border-color: var(--border-strong);
+    }
+
     .answer-text {
-      white-space: pre-wrap;
+      color: #1f2937;
       word-break: break-word;
     }
 
+    .answer-text p { margin-bottom: 8px; }
+    .answer-text p:last-child { margin-bottom: 0; }
+    .answer-text ul, .answer-text ol { margin: 6px 0 8px 20px; }
+    .answer-text li { margin-bottom: 4px; }
+    .answer-text strong { color: var(--navy); font-weight: 600; }
+
+    /* Citations */
     .citations {
       margin-top: 14px;
       padding-top: 12px;
@@ -259,24 +601,30 @@
       gap: 8px;
     }
 
-    .citations-title {
-      font-size: 0.75rem;
-      font-weight: 700;
+    .citations-header {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.69rem;
+      font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--muted);
     }
 
     details.citation-card {
-      background: var(--surface-alt);
+      background: var(--parchment);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 12px;
+      overflow: hidden;
       font-size: 0.84rem;
+    }
+
+    details.citation-card[open] {
+      border-color: var(--border-strong);
     }
 
     details.citation-card summary {
       cursor: pointer;
+      padding: 9px 12px;
       font-weight: 600;
       color: var(--navy);
       display: flex;
@@ -288,72 +636,116 @@
 
     details.citation-card summary::-webkit-details-marker { display: none; }
 
+    .cite-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     .page-tag {
-      font-size: 0.74rem;
-      font-weight: 600;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.71rem;
+      font-weight: 500;
       background: #fff;
       border: 1px solid var(--border);
-      color: var(--primary);
+      color: var(--crimson);
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
+    .open-pdf-link {
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--gold-soft);
+      border: 1px solid rgba(200, 155, 60, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+
+    .open-pdf-link:hover {
+      background: var(--gold);
+      color: var(--navy-deep);
+    }
+
     .excerpt {
-      margin-top: 8px;
-      padding: 8px 10px;
+      margin: 0 12px 11px;
+      padding: 9px 11px;
       background: #fff;
-      border-left: 3px solid var(--primary);
+      border-left: 3px solid var(--crimson);
       border-radius: 4px;
       color: #334155;
-      font-size: 0.83rem;
-      line-height: 1.48;
+      font-size: 0.82rem;
+      line-height: 1.5;
       white-space: pre-wrap;
     }
 
     /* Loading */
+    .typing-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
     .typing {
       display: inline-flex;
-      gap: 5px;
-      align-items: center;
-      padding: 4px 0;
+      gap: 4px;
     }
+
     .typing span {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--muted);
-      animation: bounce 1.2s infinite ease-in-out;
+      background: var(--crimson);
+      animation: bounce 1.1s infinite ease-in-out;
     }
-    .typing span:nth-child(2) { animation-delay: 0.15s; }
-    .typing span:nth-child(3) { animation-delay: 0.3s; }
+    .typing span:nth-child(2) { animation-delay: 0.15s; background: var(--gold); }
+    .typing span:nth-child(3) { animation-delay: 0.3s; background: var(--navy); }
+
     @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.45; }
       40% { transform: scale(1); opacity: 1; }
     }
 
-    /* Composer */
+    /* ── Docked Bottom Composer (visible once conversation starts) ──────── */
     .composer-wrap {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: linear-gradient(to top, var(--bg) 75%, rgba(246, 247, 251, 0));
+      background: linear-gradient(to top, var(--parchment) 78%, rgba(246, 244, 238, 0));
       padding: 12px 16px 18px;
-      z-index: 15;
+      z-index: 30;
+      display: none;
+    }
+
+    body.has-chat .composer-wrap {
+      display: block;
     }
 
     .composer {
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 16px;
-      padding: 8px 10px 8px 16px;
+      padding: 7px 8px 7px 16px;
       display: flex;
       align-items: center;
       gap: 10px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-md);
+    }
+
+    .composer:focus-within {
+      border-color: var(--navy);
+      box-shadow: 0 10px 28px rgba(12, 31, 61, 0.14), 0 0 0 3px rgba(200, 155, 60, 0.2);
     }
 
     .composer input {
@@ -364,97 +756,448 @@
       font-family: inherit;
       color: var(--text);
       background: transparent;
-      padding: 8px 0;
+      padding: 9px 0;
     }
 
-    .composer button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .composer button:hover:not(:disabled) { background: var(--primary-dark); }
-    .composer button:disabled { opacity: 0.55; cursor: not-allowed; }
-
-    @media (max-width: 640px) {
-      .bubble { max-width: 92%; padding: 12px 14px; }
+    @media (max-width: 680px) {
       .status-pill { display: none; }
-      header { padding: 12px 14px; }
+      header { padding: 11px 14px; }
+      .brand-text h1 { font-size: 1.02rem; }
+      .atrium { min-height: 390px; padding: 26px 14px 22px; border-radius: 20px; }
+      .bubble { max-width: 94%; padding: 13px 14px; }
+      details.citation-card summary { flex-direction: column; align-items: flex-start; gap: 6px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .msg, .float-note, .typing span { animation: none !important; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img src="/static/klh-logo.jpg" alt="KLH Logo" onerror="this.style.display='none'" />
+      <div class="brand-seal">
+        <img src="/static/klh-logo.jpg" alt="KLH Logo" onerror="this.style.display='none'" />
+      </div>
       <div class="brand-text">
         <h1>KLH Academic Rules Assistant</h1>
-        <p>Y25 B.Tech. AI &amp; Data Science · Grounded RAG Portal</p>
+        <p>Y25 B.Tech. AI &amp; Data Science · Official Regulations Desk</p>
       </div>
     </div>
-    <div class="status-pill" id="statusPill">
-      <span class="status-dot"></span>
-      <span id="statusText">Loading index...</span>
+    <div class="header-actions">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Indexing...</span>
+      </div>
+      <a class="hdr-btn" href="/pdf" target="_blank" rel="noopener">Source PDF &#8599;</a>
+      <button class="hdr-btn" id="clearBtn" type="button" title="Start a new session">Clear</button>
     </div>
   </header>
 
   <main>
-    <section class="welcome-card">
-      <h2>Ask any question about the KLH Y25 academic regulations</h2>
-      <p>
-        Every answer is retrieved strictly from <strong>KLH_Document.pdf</strong> using hybrid search
-        (Gemini embeddings + BM25) and cites the exact <strong>section name</strong> and <strong>page number</strong>.
-        If a rule is not in the document, the assistant will clearly say so.
-      </p>
-      <div class="chips-label">Try a quick question</div>
-      <div class="chips">
-        <button class="chip" data-q="What is the minimum attendance needed for course promotion and to write the semester-end exam?">Attendance &amp; promotion</button>
-        <button class="chip" data-q="Under absolute grading, what letter grade and grade point does 72% get? When can relative grading be used?">Grading (72% &amp; relative)</button>
-        <button class="chip" data-q="What is the maximum number of credits I can register for in a regular semester and in the summer term?">Max credit limits</button>
-        <button class="chip" data-q="What is the difference between a Minor degree and a Double Major in additional credits required?">Minor vs Double Major</button>
-        <button class="chip" data-q="What are the penalties for copying from unauthorised material and for impersonation in an examination?">Malpractice penalties</button>
-        <button class="chip" data-q="Can I change my branch? Who is eligible, and from which semester does the change take effect?">Branch transfer</button>
+    <!-- Interactive University Atrium Prompt Hero (Aquarium-inspired flocking knowledge nodes) -->
+    <section class="atrium" id="atrium">
+      <canvas id="atriumCanvas" aria-hidden="true"></canvas>
+      <div class="atrium-hero-content">
+        <span class="hero-kicker">KL Deemed to be University · RAG Handbook</span>
+        <h2>Ask anything about <em>academic rules</em></h2>
+        <p class="hero-subtitle">
+          Every answer is retrieved strictly from <strong>KLH_Document.pdf</strong> with verified section names,
+          direct page links, and instant out-of-scope refusal.
+        </p>
+
+        <form class="atrium-form" id="heroForm">
+          <input
+            id="heroInput"
+            type="text"
+            placeholder="e.g., What grade does 72% get under absolute grading?"
+            autocomplete="off"
+            required
+          />
+          <button class="send-circle" id="heroSendBtn" type="submit" aria-label="Ask">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 19V5" />
+              <path d="m5 12 7-7 7 7" />
+            </svg>
+          </button>
+        </form>
+
+        <p class="atrium-hint">Move across the knowledge graph, click to ripple, or type to gather clauses around your cursor.</p>
+
+        <div class="cluster-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#ef4444"></span>Attendance</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#e5b94c"></span>Grading &amp; Exams</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span>Credits &amp; Degree</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#2dd4bf"></span>Conduct &amp; Policies</span>
+        </div>
+
+        <div class="chips-grid">
+          <button class="chip" data-q="What is the minimum attendance needed for course promotion and to write the semester-end exam?">Attendance &amp; promotion</button>
+          <button class="chip" data-q="I have 78% attendance because of a medical emergency. Can I write the semester-end exam, what must I do, and will I get attendance marks?">78% medical condonation</button>
+          <button class="chip" data-q="Under absolute grading, what letter grade and grade point does 72% get? When can relative grading be used?">Grading (72% &amp; relative)</button>
+          <button class="chip" data-q="What is the maximum number of credits I can register for in a regular semester and in the summer term?">Max credit limits</button>
+          <button class="chip" data-q="What is the difference between a Minor degree and a Double Major in additional credits required?">Minor vs Double Major</button>
+          <button class="chip" data-q="What are the penalties for copying from unauthorised material and for impersonation in an examination?">Malpractice penalties</button>
+          <button class="chip" data-q="Can I change my branch? Who is eligible, and from which semester does the change take effect?">Branch transfer</button>
+        </div>
       </div>
     </section>
 
+    <!-- Live Chat Transcript -->
     <section class="chat-list" id="chatList"></section>
   </main>
 
+  <!-- Docked Bottom Input (after first question) -->
   <div class="composer-wrap">
-    <form class="composer" id="askForm">
+    <form class="composer" id="dockForm">
       <input
-        id="questionInput"
+        id="dockInput"
         type="text"
-        placeholder="Ask about attendance, grading, betterment, credits, branch change..."
+        placeholder="Ask a follow-up question about attendance, grading, credits, or policies..."
         autocomplete="off"
         required
       />
-      <button id="sendBtn" type="submit">Ask</button>
+      <button class="send-circle" id="dockSendBtn" type="submit" aria-label="Ask">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 19V5" />
+          <path d="m5 12 7-7 7 7" />
+        </svg>
+      </button>
     </form>
   </div>
 
   <script>
+    /* ── 1. Interactive University Knowledge Atrium Canvas ─────────────────
+     * Inspired by aquarium-prompt.tsx's boid schooling, caret attraction,
+     * water ripples, and send-gather animation — reimagined as 4 color-coded
+     * academic regulation clusters with subtle citation constellation links.
+     */
+    (function initAtriumCanvas() {
+      const atrium = document.getElementById("atrium");
+      const canvas = document.getElementById("atriumCanvas");
+      const heroForm = document.getElementById("heroForm");
+      const heroInput = document.getElementById("heroInput");
+      if (!atrium || !canvas) return;
+
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const ctx = canvas.getContext("2d");
+
+      const CLUSTERS = [
+        { color: [239, 68, 68], label: "Attendance" },   // KLH Crimson
+        { color: [229, 185, 76], label: "Grading" },     // Brass Gold
+        { color: [96, 165, 250], label: "Credits" },     // Academic Blue
+        { color: [45, 212, 191], label: "Policies" },    // Library Teal
+      ];
+
+      const state = {
+        W: 0,
+        H: 0,
+        dpr: 1,
+        nodes: [],
+        sparks: [],
+        ripples: [],
+        ptr: { x: -999, y: -999, on: false },
+        caret: { x: 0, y: 0, t: -9999 },
+        gather: { x: 0, y: 0, t: -9999 },
+      };
+
+      function spawnNodes(count) {
+        const out = [];
+        for (let i = 0; i < count; i++) {
+          const c = i % CLUSTERS.length;
+          out.push({
+            x: 40 + Math.random() * Math.max(200, state.W - 80),
+            y: 40 + Math.random() * Math.max(160, state.H - 80),
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: (Math.random() - 0.5) * 0.7,
+            cluster: c,
+            size: 2.2 + (i % 3) * 1.1,
+            isPage: i % 5 === 0,
+            alpha: 0.75 + Math.random() * 0.25,
+          });
+        }
+        return out;
+      }
+
+      function resize() {
+        const rect = atrium.getBoundingClientRect();
+        state.dpr = Math.min(2, window.devicePixelRatio || 1);
+        state.W = rect.width;
+        state.H = rect.height;
+        canvas.width = Math.round(state.W * state.dpr);
+        canvas.height = Math.round(state.H * state.dpr);
+        if (!state.nodes.length) {
+          state.nodes = spawnNodes(34);
+        }
+      }
+
+      resize();
+      new ResizeObserver(resize).observe(atrium);
+
+      function getCaretPos() {
+        const r = heroInput.getBoundingClientRect();
+        const b = atrium.getBoundingClientRect();
+        const measure = document.createElement("canvas").getContext("2d");
+        const cs = getComputedStyle(heroInput);
+        measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+        const textWidth = measure.measureText(heroInput.value.slice(0, heroInput.selectionStart || heroInput.value.length)).width;
+        return {
+          x: r.left - b.left + Math.min(textWidth, r.width - 12),
+          y: r.top - b.top + r.height / 2,
+        };
+      }
+
+      function emitTypedSpark() {
+        if (document.body.classList.contains("has-chat")) return;
+        const c = getCaretPos();
+        state.caret = { x: c.x, y: c.y, t: performance.now() };
+        state.sparks.push({
+          x: c.x + (Math.random() - 0.5) * 10,
+          y: c.y - 8,
+          vy: 0.6 + Math.random() * 0.6,
+          life: 1,
+          size: 1.5 + Math.random() * 2,
+          color: CLUSTERS[Math.floor(Math.random() * CLUSTERS.length)].color,
+        });
+      }
+
+      window.__atriumPulseSend = function (text) {
+        const b = atrium.getBoundingClientRect();
+        const f = heroForm.getBoundingClientRect();
+        if (f.width > 0) {
+          state.gather = { x: (f.left + f.right) / 2 - b.left, y: (f.top + f.bottom) / 2 - b.top, t: performance.now() };
+          const note = document.createElement("div");
+          note.className = "float-note";
+          note.textContent = text;
+          heroForm.appendChild(note);
+          setTimeout(() => note.remove(), 1350);
+        }
+      };
+
+      heroInput.addEventListener("input", emitTypedSpark);
+      heroInput.addEventListener("click", emitTypedSpark);
+
+      atrium.addEventListener("pointermove", (e) => {
+        const b = atrium.getBoundingClientRect();
+        state.ptr = { x: e.clientX - b.left, y: e.clientY - b.top, on: true };
+      });
+      atrium.addEventListener("pointerleave", () => { state.ptr.on = false; });
+      atrium.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("form, button, a, input")) return;
+        const b = atrium.getBoundingClientRect();
+        state.ripples.push({ x: e.clientX - b.left, y: e.clientY - b.top, t0: performance.now() });
+      });
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const { W, H, dpr, nodes, ptr, caret, gather } = state;
+
+        if (!document.hidden && W > 0 && H > 0) {
+          const typing = now - caret.t < 1500;
+          const gathering = now - gather.t < 1100;
+          const k = dt * 60;
+          const ts = now / 1000;
+
+          // Update nodes (boids + cluster anchors + caret attraction + ripples)
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            let ax = 0, ay = 0;
+
+            // Gentle roaming anchor per academic cluster
+            const hx = W * (0.5 + 0.34 * Math.sin(ts * 0.14 + n.cluster * 1.65));
+            const hy = H * (0.5 + 0.28 * Math.cos(ts * 0.18 + n.cluster * 2.15));
+            ax += (hx - n.x) * 0.00055;
+            ay += (hy - n.y) * 0.00055;
+
+            // Separation
+            for (let j = 0; j < nodes.length; j++) {
+              if (i === j) continue;
+              const o = nodes[j];
+              const dx = n.x - o.x;
+              const dy = n.y - o.y;
+              const d2 = dx * dx + dy * dy;
+              if (d2 < 2400 && d2 > 0.1) {
+                const d = Math.sqrt(d2);
+                ax += (dx / d) * ((49 - d) * 0.003);
+                ay += (dy / d) * ((49 - d) * 0.003);
+              }
+            }
+
+            // Margin bounce
+            const m = 28;
+            if (n.x < m) ax += (m - n.x) * 0.008;
+            if (n.x > W - m) ax -= (n.x - (W - m)) * 0.008;
+            if (n.y < m) ay += (m - n.y) * 0.008;
+            if (n.y > H - m) ay -= (n.y - (H - m)) * 0.008;
+
+            // Pointer gentle repulsion
+            if (ptr.on && !gathering) {
+              const dx = n.x - ptr.x;
+              const dy = n.y - ptr.y;
+              const d = Math.hypot(dx, dy);
+              if (d < 115 && d > 0.1) {
+                const f = (115 - d) / 115;
+                ax += (dx / d) * f * 0.22;
+                ay += (dy / d) * f * 0.22;
+              }
+            }
+
+            // Ripple scatter
+            for (const r of state.ripples) {
+              const age = (now - r.t0) / 1000;
+              if (age > 0.7) continue;
+              const dx = n.x - r.x;
+              const dy = n.y - r.y;
+              const d = Math.hypot(dx, dy) || 1;
+              if (d < 165) {
+                ax += (dx / d) * 0.35 * (1 - d / 165);
+                ay += (dy / d) * 0.35 * (1 - d / 165);
+              }
+            }
+
+            // Gather gently near typing caret
+            if (typing && !gathering) {
+              const dx = caret.x - n.x;
+              const dy = caret.y - n.y;
+              const d = Math.hypot(dx, dy) || 1;
+              const want = 56 + (i % 5) * 14;
+              const pull = (d - want) * 0.0014 * (1 - (now - caret.t) / 1500);
+              ax += (dx / d) * pull;
+              ay += (dy / d) * pull;
+            }
+
+            // Converge into prompt bar on send
+            if (gathering) {
+              const dx = gather.x - n.x;
+              const dy = gather.y - n.y;
+              const d = Math.hypot(dx, dy) || 1;
+              ax += (dx / d) * 0.24;
+              ay += (dy / d) * 0.24;
+            }
+
+            n.vx += ax * k;
+            n.vy += ay * k;
+            const maxV = reduced ? 0.28 : (gathering ? 2.6 : 0.95);
+            const v = Math.hypot(n.vx, n.vy);
+            if (v > maxV) {
+              n.vx *= maxV / v;
+              n.vy *= maxV / v;
+            }
+            n.x += n.vx * k;
+            n.y += n.vy * k;
+          }
+
+          // Update sparks
+          state.sparks = state.sparks.filter((s) => {
+            s.y -= s.vy * k;
+            s.life -= 0.018 * k;
+            return s.life > 0;
+          });
+          state.ripples = state.ripples.filter((r) => now - r.t0 < 1200);
+
+          // Render
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+
+          // Constellation edges (subtle academic knowledge graph)
+          ctx.lineWidth = 1;
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const a = nodes[i], b = nodes[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              if (d < 105) {
+                const sameCluster = a.cluster === b.cluster;
+                const col = CLUSTERS[a.cluster].color;
+                const alpha = (1 - d / 105) * (sameCluster ? 0.28 : 0.11);
+                ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${alpha.toFixed(3)})`;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+
+          // Ripples
+          for (const r of state.ripples) {
+            const age = (now - r.t0) / 1000;
+            const rad = age * 155;
+            const alpha = Math.max(0, 0.55 * (1 - age / 1.2));
+            ctx.strokeStyle = `rgba(243, 210, 132, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Nodes & mini index-page glyphs
+          for (const n of nodes) {
+            const col = CLUSTERS[n.cluster].color;
+            if (n.isPage) {
+              ctx.save();
+              ctx.translate(n.x, n.y);
+              ctx.rotate(n.vx * 0.25);
+              ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.18)`;
+              ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.72)`;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.roundRect(-6, -8, 12, 16, 2);
+              ctx.fill();
+              ctx.stroke();
+              // tiny rule lines on card
+              ctx.fillStyle = `rgba(255, 255, 255, 0.55)`;
+              ctx.fillRect(-3.5, -3.5, 7, 1.2);
+              ctx.fillRect(-3.5, 0, 5.5, 1.2);
+              ctx.fillRect(-3.5, 3.5, 6.5, 1.2);
+              ctx.restore();
+            } else {
+              // Glow + crisp dot
+              ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, 0.22)`;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.size * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${n.alpha})`;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Rising index sparks when typing
+          for (const s of state.sparks) {
+            ctx.fillStyle = `rgba(${s.color[0]}, ${s.color[1]}, ${s.color[2]}, ${Math.max(0, s.life * 0.85)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+
+    /* ── 2. RAG Chat Portal Logic ──────────────────────────────────────── */
     const chatList = document.getElementById("chatList");
-    const askForm = document.getElementById("askForm");
-    const input = document.getElementById("questionInput");
-    const sendBtn = document.getElementById("sendBtn");
+    const heroForm = document.getElementById("heroForm");
+    const heroInput = document.getElementById("heroInput");
+    const heroSendBtn = document.getElementById("heroSendBtn");
+    const dockForm = document.getElementById("dockForm");
+    const dockInput = document.getElementById("dockInput");
+    const dockSendBtn = document.getElementById("dockSendBtn");
     const statusText = document.getElementById("statusText");
+    const clearBtn = document.getElementById("clearBtn");
 
     async function loadHealth() {
       try {
         const res = await fetch("/api/health");
         const data = await res.json();
-        if (data.index_loaded) {
-          statusText.textContent = `${data.chunks} chunks indexed`;
-        } else {
-          statusText.textContent = "Index not loaded";
-        }
+        statusText.textContent = data.index_loaded
+          ? `${data.chunks} chunks · ready`
+          : "Index offline";
       } catch {
         statusText.textContent = "Server offline";
       }
@@ -466,6 +1209,63 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    // Minimal safe formatter for bold, inline code, bullet & numbered lists
+    function formatAnswer(raw) {
+      const escaped = escapeHtml(raw || "");
+      const lines = escaped.split(/\r?\n/);
+      let html = "";
+      let listTag = null;
+
+      function closeList() {
+        if (listTag) {
+          html += `</${listTag}>`;
+          listTag = null;
+        }
+      }
+
+      function inline(s) {
+        return s
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/`([^`]+)`/g, "<code>$1</code>");
+      }
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          closeList();
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (ulMatch) {
+          if (listTag !== "ul") { closeList(); html += "<ul>"; listTag = "ul"; }
+          html += `<li>${inline(ulMatch[1])}</li>`;
+        } else if (olMatch) {
+          if (listTag !== "ol") { closeList(); html += "<ol>"; listTag = "ol"; }
+          html += `<li>${inline(olMatch[1])}</li>`;
+        } else {
+          closeList();
+          html += `<p>${inline(trimmed)}</p>`;
+        }
+      }
+      closeList();
+      return html || `<p>${escaped}</p>`;
+    }
+
+    function formatTiming(data) {
+      const t = data.timing_ms;
+      if (!t || typeof t.total !== "number") return "";
+      if (t.cached) return `Instant · Cached`;
+      const sec = (t.total / 1000).toFixed(t.total < 1000 ? 2 : 1);
+      if (data.gate_triggered) return `${sec}s · Fast Gate`;
+      return `${sec}s · Hybrid RRF`;
+    }
+
+    function setBusy(busy) {
+      heroSendBtn.disabled = busy;
+      dockSendBtn.disabled = busy;
     }
 
     function appendUserMessage(text) {
@@ -481,9 +1281,12 @@
       div.className = "msg bot";
       div.id = "loadingMsg";
       div.innerHTML = `
-        <img class="avatar" src="/static/klh-bot.png" alt="Bot" onerror="this.style.display='none'" />
+        <img class="avatar" src="/static/klh-bot.png" alt="Assistant" onerror="this.style.display='none'" />
         <div class="bubble">
-          <div class="typing"><span></span><span></span><span></span></div>
+          <div class="typing-row">
+            <div class="typing"><span></span><span></span><span></span></div>
+            <span>Retrieving relevant regulations &amp; verifying citations...</span>
+          </div>
         </div>
       `;
       chatList.appendChild(div);
@@ -498,20 +1301,26 @@
         ? `<span class="badge in-scope">&#10003; Grounded in KLH_Document.pdf</span>`
         : `<span class="badge out-of-scope">&#9888; Not Available in Document</span>`;
 
+      const timingStr = formatTiming(data);
+      const timingHtml = timingStr ? `<span class="timing-pill">${escapeHtml(timingStr)}</span>` : "";
+
       let citationsHtml = "";
       if (data.citations && data.citations.length > 0) {
         const cards = data.citations.map((c, idx) => `
           <details class="citation-card" ${idx === 0 ? "open" : ""}>
             <summary>
               <span>${escapeHtml(c.section)}</span>
-              <span class="page-tag">Page ${escapeHtml(c.page)} (PDF p.${escapeHtml(c.pdf_page)})</span>
+              <span class="cite-right">
+                <span class="page-tag">Page ${escapeHtml(c.page)} (PDF p.${escapeHtml(c.pdf_page)})</span>
+                <a class="open-pdf-link" href="/pdf#page=${encodeURIComponent(c.pdf_page)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open PDF &#8599;</a>
+              </span>
             </summary>
             <div class="excerpt">${escapeHtml(c.excerpt)}</div>
           </details>
         `).join("");
         citationsHtml = `
           <div class="citations">
-            <div class="citations-title">Source Citations (${data.citations.length})</div>
+            <div class="citations-header">Verified Source Citations (${data.citations.length})</div>
             ${cards}
           </div>
         `;
@@ -520,24 +1329,55 @@
       const div = document.createElement("div");
       div.className = "msg bot";
       div.innerHTML = `
-        <img class="avatar" src="/static/klh-bot.png" alt="Bot" onerror="this.style.display='none'" />
+        <img class="avatar" src="/static/klh-bot.png" alt="Assistant" onerror="this.style.display='none'" />
         <div class="bubble">
-          ${badgeHtml}
-          <div class="answer-text">${escapeHtml(data.answer)}</div>
+          <div class="meta-row">
+            <div class="meta-left">${badgeHtml}${timingHtml}</div>
+            <button class="copy-btn" type="button">Copy</button>
+          </div>
+          <div class="answer-text">${formatAnswer(data.answer)}</div>
           ${citationsHtml}
         </div>
       `;
+
+      const copyBtn = div.querySelector(".copy-btn");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(data.answer || "");
+          copyBtn.textContent = "Copied ✓";
+          setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+        } catch {
+          copyBtn.textContent = "Failed";
+        }
+      });
+
       chatList.appendChild(div);
       div.scrollIntoView({ behavior: "smooth", block: "end" });
     }
 
-    async function submitQuestion(q) {
+    async function submitQuestion(q, fromHero = false) {
       const question = q.trim();
       if (!question) return;
-      input.value = "";
-      sendBtn.disabled = true;
-      appendUserMessage(question);
-      appendLoading();
+
+      if (fromHero && typeof window.__atriumPulseSend === "function") {
+        window.__atriumPulseSend(question);
+      }
+
+      heroInput.value = "";
+      dockInput.value = "";
+      setBusy(true);
+
+      // Brief delay when sending from hero so the floating-note & gather animation plays smoothly
+      const startChat = () => {
+        document.body.classList.add("has-chat");
+        appendUserMessage(question);
+        appendLoading();
+      };
+      if (fromHero && !document.body.classList.contains("has-chat")) {
+        setTimeout(startChat, 380);
+      } else {
+        startChat();
+      }
 
       try {
         const res = await fetch("/api/ask", {
@@ -546,6 +1386,12 @@
           body: JSON.stringify({ question }),
         });
         const data = await res.json();
+        // Ensure loading bubble is mounted before replacing
+        if (!document.getElementById("loadingMsg") && fromHero) {
+          document.body.classList.add("has-chat");
+          appendUserMessage(question);
+          appendLoading();
+        }
         if (!res.ok) {
           appendBotResponse({
             in_scope: false,
@@ -562,18 +1408,30 @@
           citations: [],
         });
       } finally {
-        sendBtn.disabled = false;
-        input.focus();
+        setBusy(false);
+        dockInput.focus();
       }
     }
 
-    askForm.addEventListener("submit", (e) => {
+    heroForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      submitQuestion(input.value);
+      submitQuestion(heroInput.value, true);
+    });
+
+    dockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitQuestion(dockInput.value, false);
     });
 
     document.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => submitQuestion(chip.dataset.q));
+      chip.addEventListener("click", () => submitQuestion(chip.dataset.q, true));
+    });
+
+    clearBtn.addEventListener("click", () => {
+      chatList.innerHTML = "";
+      document.body.classList.remove("has-chat");
+      heroInput.focus();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
     loadHealth();
