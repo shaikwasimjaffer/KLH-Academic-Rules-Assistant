@@ -1324,11 +1324,8 @@
       const badgeHtml = data.is_error
         ? `<span class="badge error-badge">&#9888; Request Error</span>`
         : data.in_scope
-          ? `<span class="badge in-scope">&#10003; Grounded in KLH_Document.pdf</span>`
+          ? ``
           : `<span class="badge out-of-scope">&#9888; Not Available in Document</span>`;
-
-      const timingStr = formatTiming(data);
-      const timingHtml = timingStr ? `<span class="timing-pill">${escapeHtml(timingStr)}</span>` : "";
 
       let citationsHtml = "";
       if (data.citations && data.citations.length > 0) {
@@ -1358,7 +1355,7 @@
         <img class="avatar" src="/static/klh-bot.png" alt="Assistant" onerror="this.style.display='none'" />
         <div class="bubble">
           <div class="meta-row">
-            <div class="meta-left">${badgeHtml}${timingHtml}</div>
+            <div class="meta-left">${badgeHtml}</div>
             <button class="copy-btn" type="button">Copy</button>
           </div>
           <div class="answer-text">${formatAnswer(data.answer)}</div>
