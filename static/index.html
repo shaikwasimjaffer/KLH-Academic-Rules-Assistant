@@ -942,26 +942,33 @@
       font-size: 0.96rem;
       font-family: inherit;
       color: var(--text);
+      background: transparent;
+      padding: 9px 0;
     }
 
-    /* ── Voice Prompt Microphone Button ─────────────────────────────────── */
+    /* ── Voice Prompt Microphone Button (minimal tactile states) ────────── */
     .mic-btn {
+      position: relative;
       width: 42px;
       height: 42px;
       border-radius: 13px;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.10);
       color: #f8fafc;
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: all 0.16s ease;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
     .mic-btn:hover:not(:disabled) {
-      background: rgba(200, 155, 60, 0.28);
-      border-color: rgba(243, 210, 132, 0.85);
+      background: rgba(200, 155, 60, 0.22);
+      border-color: rgba(243, 210, 132, 0.78);
+    }
+
+    .mic-btn:active:not(:disabled) {
+      transform: scale(0.92);
     }
 
     .composer .mic-btn {
@@ -975,35 +982,100 @@
       border-color: var(--gold);
     }
 
+    .mic-btn svg,
+    .mic-eq,
+    .mic-spinner {
+      grid-area: 1 / 1;
+      transition: opacity 0.16s ease, transform 0.18s ease;
+    }
+
+    /* Real-time 3-bar amplitude equalizer (shown while recording) */
+    .mic-eq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 18px;
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    .mic-eq span {
+      display: block;
+      width: 2.5px;
+      height: 5px;
+      border-radius: 99px;
+      background: #fff;
+      transition: height 65ms linear;
+    }
+
+    /* Minimal hairline arc spinner (shown while transcribing) */
+    .mic-spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(243, 210, 132, 0.25);
+      border-top-color: #f3d284;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .composer .mic-spinner {
+      border-color: rgba(12, 31, 61, 0.16);
+      border-top-color: var(--navy);
+    }
+
+    /* Recording state: crisp crimson fill + subtle 1px hairline ring + live eq */
     .mic-btn.recording {
       background: var(--crimson) !important;
-      border-color: #fca5a5 !important;
+      border-color: var(--crimson) !important;
       color: #fff !important;
-      animation: micActive 1.8s infinite ease-in-out;
     }
 
-    .mic-btn.mic-click {
-      animation: micClick 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    .mic-btn.recording::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      border: 1px solid rgba(220, 60, 68, 0.65);
+      animation: micRing 1.5s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+      pointer-events: none;
     }
 
+    .mic-btn.recording svg {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+
+    .mic-btn.recording .mic-eq {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Transcribing state: calm thin rotating arc */
     .mic-btn.transcribing {
-      opacity: 0.7;
       cursor: wait;
     }
 
-    @keyframes micClick {
-      0% { transform: scale(1); }
-      40% { transform: scale(0.9); }
-      75% { transform: scale(1.04); }
-      100% { transform: scale(1); }
+    .mic-btn.transcribing svg,
+    .mic-btn.transcribing .mic-eq {
+      opacity: 0;
+      transform: scale(0.7);
     }
 
-    @keyframes micActive {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.03); opacity: 0.88; }
+    .mic-btn.transcribing .mic-spinner {
+      opacity: 1;
+      animation: micSpin 0.72s linear infinite;
     }
-      background: transparent;
-      padding: 9px 0;
+
+    @keyframes micRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+
+    @keyframes micSpin {
+      to { transform: rotate(360deg); }
     }
 
     @media (max-width: 680px) {
@@ -1016,7 +1088,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .msg, .float-note, .typing span, .mic-btn.mic-click, .mic-btn.recording { animation: none !important; }
+      .msg, .float-note, .typing span, .mic-btn.recording::after, .mic-btn.transcribing .mic-spinner { animation: none !important; }
     }
   </style>
 </head>
@@ -1060,6 +1132,8 @@
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
               <line x1="12" x2="12" y1="19" y2="22" />
             </svg>
+            <span class="mic-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="mic-spinner" aria-hidden="true"></span>
           </button>
           <button class="send-circle" id="heroSendBtn" type="submit" aria-label="Ask">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1126,6 +1200,8 @@
           <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
           <line x1="12" x2="12" y1="19" y2="22" />
         </svg>
+        <span class="mic-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="mic-spinner" aria-hidden="true"></span>
       </button>
       <button class="send-circle" id="dockSendBtn" type="submit" aria-label="Ask">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1764,9 +1840,59 @@
     let activeStream = null;
     let activeChunks = [];
     let activeTarget = null; // { btn, input, origPlaceholder, fromHero }
+    let audioCtx = null;
+    let eqRaf = 0;
+
+    function stopEqMeter(btn) {
+      if (eqRaf) {
+        cancelAnimationFrame(eqRaf);
+        eqRaf = 0;
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (btn) {
+        btn.querySelectorAll(".mic-eq span").forEach((bar) => (bar.style.height = "5px"));
+      }
+    }
+
+    function startEqMeter(stream, btn) {
+      stopEqMeter(btn);
+      const bars = btn.querySelectorAll(".mic-eq span");
+      if (!bars.length) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        const src = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.65;
+        src.connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+
+        const pump = () => {
+          analyser.getByteFrequencyData(data);
+          // 3 distinct frequency bands for natural voice motion
+          const b0 = Math.max(data[1] || 0, data[2] || 0) / 255;
+          const b1 = Math.max(data[3] || 0, data[4] || 0, data[5] || 0) / 255;
+          const b2 = Math.max(data[6] || 0, data[8] || 0) / 255;
+          const levels = [b0 * 0.85, b1, b2 * 0.8];
+          bars.forEach((bar, i) => {
+            const h = Math.round(5 + Math.pow(levels[i], 0.85) * 13);
+            bar.style.height = `${h}px`;
+          });
+          eqRaf = requestAnimationFrame(pump);
+        };
+        eqRaf = requestAnimationFrame(pump);
+      } catch {
+        // Silent fallback if AudioContext is unavailable
+      }
+    }
 
     function setMicIdle(target) {
       if (!target) return;
+      stopEqMeter(target.btn);
       target.btn.classList.remove("recording", "transcribing");
       target.btn.disabled = false;
       target.btn.title = "Ask with voice";
@@ -1774,6 +1900,7 @@
     }
 
     function stopActiveStream() {
+      stopEqMeter(activeTarget?.btn);
       if (activeStream) {
         activeStream.getTracks().forEach((t) => t.stop());
         activeStream = null;
@@ -1874,23 +2001,11 @@
       btn.classList.add("recording");
       btn.title = "Stop recording & send";
       inputEl.placeholder = "Listening... click mic again to send";
+      startEqMeter(activeStream, btn);
     }
 
-    function triggerMicClick(btn) {
-      btn.classList.remove("mic-click");
-      void btn.offsetWidth;
-      btn.classList.add("mic-click");
-      btn.addEventListener("animationend", () => btn.classList.remove("mic-click"), { once: true });
-    }
-
-    heroMicBtn.addEventListener("click", () => {
-      triggerMicClick(heroMicBtn);
-      toggleVoiceInput(heroMicBtn, heroInput, true);
-    });
-    dockMicBtn.addEventListener("click", () => {
-      triggerMicClick(dockMicBtn);
-      toggleVoiceInput(dockMicBtn, dockInput, false);
-    });
+    heroMicBtn.addEventListener("click", () => toggleVoiceInput(heroMicBtn, heroInput, true));
+    dockMicBtn.addEventListener("click", () => toggleVoiceInput(dockMicBtn, dockInput, false));
   </script>
 </body>
 </html>
