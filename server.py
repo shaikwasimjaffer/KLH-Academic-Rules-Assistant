@@ -16,8 +16,8 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from google.genai import types
 from pydantic import BaseModel, Field
+import requests
 
 import config
 from rag import AcademicRAG
@@ -95,9 +95,12 @@ def ask_question(payload: AskRequest) -> dict[str, Any]:
 
 @app.post("/api/transcribe")
 def transcribe_audio(payload: TranscribeRequest) -> dict[str, Any]:
-    """Transcribe a voice prompt using Gemini Audio API."""
-    if _rag_engine is None:
-        raise HTTPException(status_code=503, detail="RAG engine is not initialized.")
+    """Transcribe a voice prompt using Sarvam AI Speech-to-Text API."""
+    if not config.SARVAM_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="SARVAM_API_KEY is not configured in .env.",
+        )
     try:
         raw_b64 = payload.audio_base64.split(",")[-1].strip()
         audio_bytes = base64.b64decode(raw_b64)
@@ -107,24 +110,40 @@ def transcribe_audio(payload: TranscribeRequest) -> dict[str, Any]:
             raise HTTPException(status_code=413, detail="Audio recording too large (max 10 MB).")
 
         mime = (payload.mime_type or "audio/webm").split(";")[0].strip().lower()
-        if not mime.startswith("audio/"):
+        ext_map = {
+            "audio/webm": "webm",
+            "audio/ogg": "ogg",
+            "audio/wav": "wav",
+            "audio/x-wav": "wav",
+            "audio/mp4": "mp4",
+            "audio/m4a": "m4a",
+            "audio/mpeg": "mp3",
+            "audio/mp3": "mp3",
+        }
+        ext = ext_map.get(mime, "webm")
+        if mime not in ext_map:
             mime = "audio/webm"
 
-        resp = _rag_engine.client.models.generate_content(
-            model=config.GEMINI_CHAT_MODEL,
-            contents=[
-                types.Part.from_bytes(data=audio_bytes, mime_type=mime),
-                (
-                    "Transcribe this spoken question accurately into plain English text. "
-                    "Preserve numbers, percentages, grades, and academic terms (e.g., CGPA, B.Tech, Sem-End). "
-                    "Return ONLY the transcribed question with no quotes or extra commentary. "
-                    "If no speech is audible, return an empty string."
-                ),
-            ],
-            config=types.GenerateContentConfig(temperature=0.0, max_output_tokens=256),
+        resp = requests.post(
+            config.SARVAM_STT_URL,
+            headers={"api-subscription-key": config.SARVAM_API_KEY},
+            data={
+                "model": config.SARVAM_STT_MODEL,
+                "language_code": config.SARVAM_STT_LANGUAGE,
+                "mode": config.SARVAM_STT_MODE,
+            },
+            files={"file": (f"voice.{ext}", audio_bytes, mime)},
+            timeout=30,
         )
-        transcript = (resp.text or "").strip().strip('"').strip()
-        return {"transcript": transcript}
+        if resp.status_code >= 400:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Sarvam STT error ({resp.status_code}): {resp.text[:300]}",
+            )
+
+        body = resp.json()
+        transcript = str(body.get("transcript", "")).strip()
+        return {"transcript": transcript, "provider": "sarvam", "model": config.SARVAM_STT_MODEL}
     except HTTPException:
         raise
     except Exception as exc:

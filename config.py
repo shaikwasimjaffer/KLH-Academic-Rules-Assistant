@@ -24,6 +24,13 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001").strip()
 GEMINI_CHAT_MODEL = os.getenv("GEMINI_CHAT_MODEL", "gemini-3.5-flash-lite").strip()
 
+# Sarvam AI voice (Speech-to-Text) configuration
+SARVAM_API_KEY = os.getenv("SARVAM_API_KEY", "").strip()
+SARVAM_STT_URL = os.getenv("SARVAM_STT_URL", "https://api.sarvam.ai/speech-to-text").strip()
+SARVAM_STT_MODEL = os.getenv("SARVAM_STT_MODEL", "saaras:v4").strip()
+SARVAM_STT_LANGUAGE = os.getenv("SARVAM_STT_LANGUAGE", "en-IN").strip()
+SARVAM_STT_MODE = os.getenv("SARVAM_STT_MODE", "transcribe").strip()
+
 # Chunking parameters (character-based, ~4 chars/token)
 CHUNK_TARGET_CHARS = int(os.getenv("CHUNK_TARGET_CHARS", "1800"))
 CHUNK_MAX_CHARS = int(os.getenv("CHUNK_MAX_CHARS", "2400"))
