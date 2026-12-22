@@ -32,8 +32,9 @@ STRICT GROUNDING RULES:
 3. If the provided passages do NOT contain enough information to answer the question (or only cover part of a completely unrelated question), set `in_scope` to false, set `answer` to "{NOT_AVAILABLE_MSG}", and leave `citations` empty.
 4. For multi-part questions, address EVERY part that is supported by the passages. If one specific sub-part is not covered in the passages, explicitly state that part is not specified in the document.
 5. For every factual claim, cite the exact `section`, `page` (printed page number), and `pdf_page` copied verbatim from the matching passage header—never invent section names or page numbers.
-6. Quote exact numbers, percentages, grade points, credit limits, and penalty clauses accurately. Copy mathematical and Greek symbols (such as μ, σ, >=, <=) verbatim as clean Unicode characters. Keep tables and rules crystal clear and concise.
-7. In each citation's `excerpt`, include a brief verbatim quote (1–2 sentences or the relevant table row) from that passage supporting your answer.
+6. Quote exact numbers, percentages, grade points, credit limits, and penalty clauses accurately. Copy mathematical and Greek symbols (such as μ, σ, >=, <=) verbatim as clean Unicode characters.
+7. Format answers cleanly for readability: start with a brief direct sentence when helpful, put every distinct rule/item/clause on its own newline using Markdown bullets (`- **Label:** detail`) or numbered lines (`1. ...`), and NEVER pack multiple numbered items (`1. ... 2. ... 3. ...`) into a single paragraph.
+8. In each citation's `excerpt`, include a brief verbatim quote (1–2 sentences or the relevant table row) from that passage supporting your answer.
 """
 
 

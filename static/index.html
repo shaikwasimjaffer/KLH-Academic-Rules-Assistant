@@ -518,8 +518,10 @@
       border: none;
       border-radius: 0;
       box-shadow: none;
-      padding: 4px 0 6px;
-      width: 100%;
+      padding: 2px 0 6px;
+      flex: 1;
+      min-width: 0;
+      width: auto;
       max-width: 100%;
       line-height: 1.68;
       font-size: 0.96rem;
@@ -608,13 +610,35 @@
     .answer-text {
       color: #1f2937;
       word-break: break-word;
+      max-width: 72ch;
     }
 
-    .answer-text p { margin-bottom: 8px; }
-    .answer-text p:last-child { margin-bottom: 0; }
-    .answer-text ul, .answer-text ol { margin: 6px 0 8px 20px; }
-    .answer-text li { margin-bottom: 4px; }
-    .answer-text strong { color: var(--navy); font-weight: 600; }
+    .answer-text p {
+      margin-bottom: 11px;
+    }
+    .answer-text p:last-child {
+      margin-bottom: 0;
+    }
+    .answer-text ul, .answer-text ol {
+      margin: 10px 0 12px 22px;
+      padding-left: 2px;
+    }
+    .answer-text li {
+      margin-bottom: 8px;
+      padding-left: 4px;
+      line-height: 1.66;
+    }
+    .answer-text li::marker {
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .answer-text li:last-child {
+      margin-bottom: 0;
+    }
+    .answer-text strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
 
     /* Citations */
     .citations {
@@ -1535,9 +1559,18 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Minimal safe formatter for bold, inline code, bullet & numbered lists
+    // Smart safe formatter: bold, inline code, bullet & numbered lists
+    // (also breaks apart inline "1. ... 2. ... 3. ..." walls of text cleanly!)
     function formatAnswer(raw) {
-      const escaped = escapeHtml(raw || "");
+      let text = String(raw || "").trim();
+      // Break inline numbered items (e.g., "...as follows: 1. Foo. 2. Bar.") onto separate lines
+      if (/\b1\.\s+/.test(text) && /\b2\.\s+/.test(text)) {
+        text = text.replace(/([:.?!;])\s+(\d+\.\s+)/g, "$1\n$2");
+      }
+      // Also break inline "Clause N:" blocks onto separate lines
+      text = text.replace(/\s+(Clause\s+\d+:)/g, "\n- **$1**");
+
+      const escaped = escapeHtml(text);
       const lines = escaped.split(/\r?\n/);
       let html = "";
       let listTag = null;
@@ -1549,10 +1582,14 @@
         }
       }
 
-      function inline(s) {
-        return s
+      function inline(s, boldLeadLabel = false) {
+        let out = s
           .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
           .replace(/`([^`]+)`/g, "<code>$1</code>");
+        if (boldLeadLabel && !out.startsWith("<strong>")) {
+          out = out.replace(/^([A-Z][A-Za-z0-9\s/()\-]{1,38}:)(\s)/, "<strong>$1</strong>$2");
+        }
+        return out;
       }
 
       for (const line of lines) {
@@ -1565,13 +1602,13 @@
         const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
         if (ulMatch) {
           if (listTag !== "ul") { closeList(); html += "<ul>"; listTag = "ul"; }
-          html += `<li>${inline(ulMatch[1])}</li>`;
+          html += `<li>${inline(ulMatch[1], true)}</li>`;
         } else if (olMatch) {
           if (listTag !== "ol") { closeList(); html += "<ol>"; listTag = "ol"; }
-          html += `<li>${inline(olMatch[1])}</li>`;
+          html += `<li>${inline(olMatch[1], true)}</li>`;
         } else {
           closeList();
-          html += `<p>${inline(trimmed)}</p>`;
+          html += `<p>${inline(trimmed, false)}</p>`;
         }
       }
       closeList();
