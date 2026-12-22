@@ -54,7 +54,7 @@ def serve_index() -> FileResponse:
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="static/index.html not found")
-    return FileResponse(str(index_file))
+    return FileResponse(str(index_file), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/pdf")

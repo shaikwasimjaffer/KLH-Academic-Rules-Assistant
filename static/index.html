@@ -747,10 +747,135 @@
       padding: 12px 16px 18px;
       z-index: 30;
       display: none;
+      transition: right 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
     }
 
     body.has-chat .composer-wrap {
       display: block;
+    }
+
+    body.pdf-open .composer-wrap {
+      right: min(48vw, 720px);
+    }
+
+    /* ── Split-Screen Workspace + In-Tab PDF Drawer ─────────────────────── */
+    .workspace {
+      flex: 1;
+      display: flex;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .workspace main {
+      flex: 1 1 auto;
+      min-width: 0;
+      transition: width 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .pdf-drawer {
+      width: 0;
+      opacity: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: sticky;
+      top: 66px;
+      height: calc(100vh - 66px);
+      background: #1e293b;
+      border-left: 0 solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      z-index: 35;
+      box-shadow: -10px 0 32px rgba(8, 21, 43, 0.16);
+      transition: width 0.32s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.24s ease;
+    }
+
+    body.pdf-open .pdf-drawer {
+      width: min(48vw, 720px);
+      opacity: 1;
+      border-left-width: 2px;
+      border-left-color: var(--gold);
+    }
+
+    .pdf-drawer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--navy-deep);
+      color: #fff;
+      border-bottom: 1px solid rgba(200, 155, 60, 0.45);
+      flex-shrink: 0;
+    }
+
+    .pdf-drawer-meta {
+      min-width: 0;
+    }
+
+    .pdf-drawer-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pdf-drawer-sub {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: #f3d284;
+      margin-top: 2px;
+    }
+
+    .pdf-drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pdf-drawer-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+
+    .pdf-drawer-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(200, 155, 60, 0.75);
+    }
+
+    .pdf-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #fff;
+    }
+
+    @media (max-width: 900px) {
+      body.pdf-open .composer-wrap {
+        right: 0;
+      }
+      .pdf-drawer {
+        position: fixed;
+        top: 64px;
+        right: 0;
+        bottom: 0;
+        height: calc(100vh - 64px);
+      }
+      body.pdf-open .pdf-drawer {
+        width: 100vw;
+      }
     }
 
     .composer {
@@ -812,11 +937,12 @@
         <span class="status-dot"></span>
         <span id="statusText">Indexing...</span>
       </div>
-      <a class="hdr-btn" href="/pdf" target="_blank" rel="noopener">Source PDF &#8599;</a>
+      <button class="hdr-btn" id="sourcePdfBtn" type="button">Source PDF</button>
       <button class="hdr-btn" id="clearBtn" type="button" title="Start a new session">Clear</button>
     </div>
   </header>
 
+  <div class="workspace">
   <main>
     <!-- Interactive University Atrium Prompt Hero (Aquarium-inspired flocking knowledge nodes) -->
     <section class="atrium" id="atrium">
@@ -869,6 +995,22 @@
     <!-- Live Chat Transcript -->
     <section class="chat-list" id="chatList"></section>
   </main>
+
+  <!-- Split-Screen In-Tab PDF Viewer Drawer -->
+  <aside class="pdf-drawer" id="pdfDrawer" aria-label="Source PDF viewer">
+    <div class="pdf-drawer-bar">
+      <div class="pdf-drawer-meta">
+        <div class="pdf-drawer-title" id="pdfDrawerTitle">KLH_Document.pdf</div>
+        <div class="pdf-drawer-sub" id="pdfDrawerSub">Y25 B.Tech. AI &amp; DS Regulations</div>
+      </div>
+      <div class="pdf-drawer-actions">
+        <a class="pdf-drawer-btn" id="pdfExternalLink" href="/pdf" target="_blank" rel="noopener">New Tab &#8599;</a>
+        <button class="pdf-drawer-btn" id="pdfCloseBtn" type="button" aria-label="Close PDF viewer">Close &#10005;</button>
+      </div>
+    </div>
+    <iframe class="pdf-frame" id="pdfFrame" title="KLH Regulations PDF"></iframe>
+  </aside>
+  </div>
 
   <!-- Docked Bottom Input (after first question) -->
   <div class="composer-wrap">
@@ -1296,6 +1438,13 @@
       const div = document.createElement("div");
       div.className = "msg user";
       div.innerHTML = `<div class="bubble">${escapeHtml(text)}</div>`;
+      div.querySelectorAll(".open-pdf-link").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openPdfDrawer(btn.dataset.pdfPage, btn.dataset.docPage, btn.dataset.section);
+        });
+      });
+
       chatList.appendChild(div);
       div.scrollIntoView({ behavior: "smooth", block: "end" });
     }
@@ -1313,6 +1462,13 @@
           </div>
         </div>
       `;
+      div.querySelectorAll(".open-pdf-link").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openPdfDrawer(btn.dataset.pdfPage, btn.dataset.docPage, btn.dataset.section);
+        });
+      });
+
       chatList.appendChild(div);
       div.scrollIntoView({ behavior: "smooth", block: "end" });
     }
@@ -1335,7 +1491,7 @@
               <span>${escapeHtml(c.section)}</span>
               <span class="cite-right">
                 <span class="page-tag">Page ${escapeHtml(c.page)} (PDF p.${escapeHtml(c.pdf_page)})</span>
-                <a class="open-pdf-link" href="/pdf#page=${encodeURIComponent(c.pdf_page)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open PDF &#8599;</a>
+                <button class="open-pdf-link" type="button" data-pdf-page="${escapeHtml(c.pdf_page)}" data-doc-page="${escapeHtml(c.page)}" data-section="${escapeHtml(c.section)}">Open PDF</button>
               </span>
             </summary>
             <div class="excerpt">${escapeHtml(c.excerpt)}</div>
@@ -1372,6 +1528,13 @@
         } catch {
           copyBtn.textContent = "Failed";
         }
+      });
+
+      div.querySelectorAll(".open-pdf-link").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openPdfDrawer(btn.dataset.pdfPage, btn.dataset.docPage, btn.dataset.section);
+        });
       });
 
       chatList.appendChild(div);
@@ -1452,8 +1615,40 @@
       chip.addEventListener("click", () => submitQuestion(chip.dataset.q, true));
     });
 
+    const pdfFrame = document.getElementById("pdfFrame");
+    const pdfDrawerTitle = document.getElementById("pdfDrawerTitle");
+    const pdfDrawerSub = document.getElementById("pdfDrawerSub");
+    const pdfExternalLink = document.getElementById("pdfExternalLink");
+    const pdfCloseBtn = document.getElementById("pdfCloseBtn");
+    const sourcePdfBtn = document.getElementById("sourcePdfBtn");
+
+    function openPdfDrawer(pdfPage = 1, docPage = null, section = "KLH_Document.pdf") {
+      const p = Number(pdfPage) || 1;
+      const url = `/pdf?v=${Date.now()}#page=${p}`;
+      pdfFrame.src = url;
+      pdfExternalLink.href = `/pdf#page=${p}`;
+      pdfDrawerTitle.textContent = section || "KLH_Document.pdf";
+      pdfDrawerSub.textContent = docPage
+        ? `Printed Page ${docPage} · PDF Page ${p}`
+        : `KLH_Document.pdf · PDF Page ${p}`;
+      document.body.classList.add("pdf-open");
+    }
+
+    function closePdfDrawer() {
+      document.body.classList.remove("pdf-open");
+    }
+
+    pdfCloseBtn.addEventListener("click", closePdfDrawer);
+    sourcePdfBtn.addEventListener("click", () => openPdfDrawer(1, 2, "KLH_Document.pdf"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("pdf-open")) {
+        closePdfDrawer();
+      }
+    });
+
     clearBtn.addEventListener("click", () => {
       chatList.innerHTML = "";
+      closePdfDrawer();
       document.body.classList.remove("has-chat");
       heroInput.focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
