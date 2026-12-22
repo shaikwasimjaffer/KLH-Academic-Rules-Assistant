@@ -773,7 +773,18 @@
     }
 
     body.pdf-open .workspace main {
+      margin-left: 0;
+      margin-right: min(50vw, 760px);
       width: calc(100% - min(50vw, 760px));
+    }
+
+    body.pdf-open .chat-list {
+      max-width: 100%;
+      padding: 20px 20px 12px;
+    }
+
+    body.pdf-open .composer {
+      max-width: 100%;
     }
 
     .pdf-drawer {
@@ -956,7 +967,11 @@
       background: var(--crimson) !important;
       border-color: #fca5a5 !important;
       color: #fff !important;
-      animation: micPulse 1.15s infinite ease-in-out;
+      animation: micActive 1.8s infinite ease-in-out;
+    }
+
+    .mic-btn.mic-click {
+      animation: micClick 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .mic-btn.transcribing {
@@ -964,9 +979,16 @@
       cursor: wait;
     }
 
-    @keyframes micPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(166, 28, 34, 0.55); }
-      50% { box-shadow: 0 0 0 8px rgba(166, 28, 34, 0); }
+    @keyframes micClick {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.9); }
+      75% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes micActive {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.03); opacity: 0.88; }
     }
       background: transparent;
       padding: 9px 0;
@@ -982,7 +1004,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .msg, .float-note, .typing span { animation: none !important; }
+      .msg, .float-note, .typing span, .mic-btn.mic-click, .mic-btn.recording { animation: none !important; }
     }
   </style>
 </head>
@@ -1863,8 +1885,21 @@
       inputEl.placeholder = "Listening... click mic again to send";
     }
 
-    heroMicBtn.addEventListener("click", () => toggleVoiceInput(heroMicBtn, heroInput, true));
-    dockMicBtn.addEventListener("click", () => toggleVoiceInput(dockMicBtn, dockInput, false));
+    function triggerMicClick(btn) {
+      btn.classList.remove("mic-click");
+      void btn.offsetWidth;
+      btn.classList.add("mic-click");
+      btn.addEventListener("animationend", () => btn.classList.remove("mic-click"), { once: true });
+    }
+
+    heroMicBtn.addEventListener("click", () => {
+      triggerMicClick(heroMicBtn);
+      toggleVoiceInput(heroMicBtn, heroInput, true);
+    });
+    dockMicBtn.addEventListener("click", () => {
+      triggerMicClick(dockMicBtn);
+      toggleVoiceInput(dockMicBtn, dockInput, false);
+    });
 
     loadHealth();
   </script>
