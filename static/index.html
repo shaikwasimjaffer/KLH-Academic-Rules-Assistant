@@ -1988,6 +1988,79 @@
 
     heroMicBtn.addEventListener("click", () => toggleVoiceInput(heroMicBtn, heroInput, true));
     dockMicBtn.addEventListener("click", () => toggleVoiceInput(dockMicBtn, dockInput, false));
+
+    /* ── 4. Homepage Typewriter Placeholder Animation ───────────────────── */
+    (function initTypewriterPlaceholder() {
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const prompts = [
+        "What is the minimum attendance for course promotion?",
+        "What grade and grade point does 72% get under absolute grading?",
+        "I have 78% attendance due to a medical emergency — can I write the exam?",
+        "What is the maximum credit load in a regular semester and summer term?",
+        "What is the difference between a Minor degree and a Double Major?",
+        "What are the penalties for copying and impersonation in an exam?",
+        "Who is eligible for branch transfer, and when does it take effect?",
+        "Who is eligible for a betterment exam and how does it affect Honors?",
+      ];
+      if (reduced || !heroInput) return;
+
+      let pIdx = 0;
+      let cIdx = 0;
+      let deleting = false;
+      let timer = 0;
+
+      function isPaused() {
+        return (
+          document.body.classList.contains("has-chat") ||
+          document.activeElement === heroInput ||
+          heroInput.value.length > 0 ||
+          heroMicBtn.classList.contains("recording") ||
+          heroMicBtn.classList.contains("transcribing")
+        );
+      }
+
+      function step() {
+        if (isPaused()) {
+          timer = setTimeout(step, 400);
+          return;
+        }
+        const phrase = prompts[pIdx];
+        if (!deleting) {
+          cIdx++;
+          heroInput.placeholder = phrase.slice(0, cIdx) + (cIdx < phrase.length ? "|" : "");
+          if (cIdx >= phrase.length) {
+            deleting = true;
+            timer = setTimeout(step, 1900);
+            return;
+          }
+          timer = setTimeout(step, 34 + Math.random() * 26);
+        } else {
+          cIdx--;
+          heroInput.placeholder = phrase.slice(0, cIdx) + (cIdx > 0 ? "|" : "");
+          if (cIdx <= 0) {
+            deleting = false;
+            pIdx = (pIdx + 1) % prompts.length;
+            timer = setTimeout(step, 380);
+            return;
+          }
+          timer = setTimeout(step, 18);
+        }
+      }
+
+      heroInput.addEventListener("focus", () => {
+        if (!heroInput.value) heroInput.placeholder = prompts[pIdx];
+      });
+      heroInput.addEventListener("blur", () => {
+        clearTimeout(timer);
+        if (!heroInput.value && !isPaused()) {
+          cIdx = 0;
+          deleting = false;
+          timer = setTimeout(step, 500);
+        }
+      });
+
+      timer = setTimeout(step, 550);
+    })();
   </script>
 </body>
 </html>
