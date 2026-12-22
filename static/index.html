@@ -514,11 +514,19 @@
     }
 
     .msg.bot .bubble {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top-left-radius: 5px;
-      box-shadow: var(--shadow-md);
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 4px 0 6px;
       width: 100%;
+      max-width: 100%;
+      line-height: 1.68;
+      font-size: 0.96rem;
+    }
+
+    details.citation-card {
+      background: var(--surface);
     }
 
     .meta-row {
@@ -527,7 +535,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
 
     .meta-left {
