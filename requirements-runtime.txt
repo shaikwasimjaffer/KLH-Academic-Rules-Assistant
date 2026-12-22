@@ -1,0 +1,10 @@
+# Lightweight runtime-only dependencies (used by Render & Vercel deploys).
+# Heavy PDF parsing libraries (pymupdf, pdfplumber) are only needed for offline `python ingest.py`.
+google-genai>=1.0.0
+python-dotenv>=1.0.0
+numpy>=2.0.0
+rank-bm25>=0.2.2
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.9.0
+requests>=2.31.0

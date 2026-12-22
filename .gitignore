@@ -2,7 +2,6 @@
 .venv/
 __pycache__/
 *.pyc
-data/*.npy
-data/*.json
+data/eval_report.json
 *.log
 .DS_Store

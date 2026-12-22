@@ -28,17 +28,13 @@ import pdfplumber
 import pymupdf
 
 import config
+from text_utils import tokenize_for_bm25
 
 RUNNING_HEADER_PATTERNS = [
     re.compile(r"^Y25:\s*B\.Tech\.", re.I),
     re.compile(r"^Koneru Lakshmaiah Education Foundation", re.I),
 ]
 NOISE_LINE_RE = re.compile(r"^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s*/\s*\d+|\d+|•|-|–)$", re.I)
-
-
-def tokenize_for_bm25(text: str) -> list[str]:
-    """Lowercase alphanumeric tokenizer preserving numbers and percentages."""
-    return re.findall(r"[a-z0-9]+%?", text.lower())
 
 
 def clean_cell(val: Any) -> str:

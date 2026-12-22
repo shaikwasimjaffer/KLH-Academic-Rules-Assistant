@@ -17,7 +17,7 @@ from google import genai
 from rank_bm25 import BM25Okapi
 
 import config
-from ingest import tokenize_for_bm25
+from text_utils import tokenize_for_bm25
 
 
 class HybridRetriever:
