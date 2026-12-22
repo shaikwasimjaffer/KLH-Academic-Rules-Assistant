@@ -1012,7 +1012,7 @@
             autocomplete="off"
             required
           />
-          <button class="mic-btn" id="heroMicBtn" type="button" title="Ask with voice (Gemini Audio)" aria-label="Voice input">
+          <button class="mic-btn" id="heroMicBtn" type="button" title="Ask with voice" aria-label="Voice input">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
               <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
@@ -1078,7 +1078,7 @@
         autocomplete="off"
         required
       />
-      <button class="mic-btn" id="dockMicBtn" type="button" title="Ask with voice (Gemini Audio)" aria-label="Voice input">
+      <button class="mic-btn" id="dockMicBtn" type="button" title="Ask with voice" aria-label="Voice input">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
           <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
@@ -1729,7 +1729,7 @@
       if (!target) return;
       target.btn.classList.remove("recording", "transcribing");
       target.btn.disabled = false;
-      target.btn.title = "Ask with voice (Gemini Audio)";
+      target.btn.title = "Ask with voice";
       target.input.placeholder = target.origPlaceholder;
     }
 
@@ -1797,7 +1797,7 @@
         target.btn.classList.remove("recording");
         target.btn.classList.add("transcribing");
         target.btn.disabled = true;
-        target.input.placeholder = "Transcribing your voice via Gemini...";
+        target.input.placeholder = "Transcribing your voice...";
 
         try {
           const dataUrl = await blobToBase64(recordedBlob);
