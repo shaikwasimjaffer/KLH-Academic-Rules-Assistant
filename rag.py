@@ -15,7 +15,7 @@ from typing import Any
 
 from google import genai
 from google.genai import types
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 import config
 from retriever import HybridRetriever
@@ -181,30 +181,58 @@ class AcademicRAG:
         )
 
         t_llm0 = time.perf_counter()
-        resp = None
+        parsed: RAGResponse | None = None
+        last_err: Exception | None = None
         for attempt in range(1, 4):
             try:
+                token_budget = 4096 if attempt == 1 else 6144
+                extra_note = (
+                    ""
+                    if attempt == 1
+                    else "\n\nIMPORTANT: Keep each citation excerpt concise (max 1 sentence) and return valid complete JSON."
+                )
                 resp = self.client.models.generate_content(
                     model=config.GEMINI_CHAT_MODEL,
-                    contents=user_prompt,
+                    contents=user_prompt + extra_note,
                     config=types.GenerateContentConfig(
                         system_instruction=SYSTEM_INSTRUCTION,
                         temperature=0.0,
-                        max_output_tokens=700,
+                        max_output_tokens=token_budget,
                         response_mime_type="application/json",
                         response_schema=RAGResponse,
                     ),
                 )
+                raw_text = (resp.text or "").strip()
+                parsed = RAGResponse.model_validate_json(raw_text)
                 break
+            except ValidationError as exc:
+                last_err = exc
+                if attempt == 3:
+                    # Graceful fallback: extract plain text answer so UI never crashes on JSON parse
+                    m = re.search(r'"answer"\s*:\s*"((?:\\.|[^"\\])*)', raw_text)
+                    fallback_ans = (
+                        m.group(1).encode("utf-8").decode("unicode_escape", errors="ignore")
+                        if m
+                        else raw_text
+                    ).strip()
+                    if fallback_ans:
+                        parsed = RAGResponse(
+                            answer=fallback_ans,
+                            in_scope=NOT_AVAILABLE_MSG.lower() not in fallback_ans.lower(),
+                            citations=[],
+                        )
+                        break
+                    raise
+                time.sleep(0.6)
             except Exception as exc:
+                last_err = exc
                 err_str = str(exc)
                 if attempt == 3 or not any(k in err_str for k in ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED")):
                     raise
                 time.sleep(1.5 * attempt if "503" in err_str or "UNAVAILABLE" in err_str else 8)
-        assert resp is not None
+        if parsed is None:
+            raise last_err or RuntimeError("Empty response from Gemini.")
         llm_ms = round((time.perf_counter() - t_llm0) * 1000, 1)
-
-        parsed = RAGResponse.model_validate_json(resp.text)
 
         # Verify & deduplicate citations against retrieved metadata; drop any on abstention
         citations = [] if not parsed.in_scope else _verify_and_dedupe_citations(parsed.citations, passages)

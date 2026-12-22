@@ -565,6 +565,12 @@
       border: 1px solid var(--warn-border);
     }
 
+    .badge.error-badge {
+      background: var(--crimson-soft);
+      color: var(--crimson-dark);
+      border: 1px solid #fecaca;
+    }
+
     .timing-pill {
       font-family: "JetBrains Mono", monospace;
       font-size: 0.69rem;
@@ -1315,9 +1321,11 @@
       const loader = document.getElementById("loadingMsg");
       if (loader) loader.remove();
 
-      const badgeHtml = data.in_scope
-        ? `<span class="badge in-scope">&#10003; Grounded in KLH_Document.pdf</span>`
-        : `<span class="badge out-of-scope">&#9888; Not Available in Document</span>`;
+      const badgeHtml = data.is_error
+        ? `<span class="badge error-badge">&#9888; Request Error</span>`
+        : data.in_scope
+          ? `<span class="badge in-scope">&#10003; Grounded in KLH_Document.pdf</span>`
+          : `<span class="badge out-of-scope">&#9888; Not Available in Document</span>`;
 
       const timingStr = formatTiming(data);
       const timingHtml = timingStr ? `<span class="timing-pill">${escapeHtml(timingStr)}</span>` : "";
@@ -1412,8 +1420,9 @@
         }
         if (!res.ok) {
           appendBotResponse({
+            is_error: true,
             in_scope: false,
-            answer: `Error: ${data.detail || "Unable to get a response from the server."}`,
+            answer: `${data.detail || "Unable to get a response from the server. Please try again."}`,
             citations: [],
           });
         } else {
@@ -1421,6 +1430,7 @@
         }
       } catch (err) {
         appendBotResponse({
+          is_error: true,
           in_scope: false,
           answer: `Network error: ${err.message}`,
           citations: [],
