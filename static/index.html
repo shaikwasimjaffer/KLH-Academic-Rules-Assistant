@@ -169,40 +169,49 @@
     main {
       flex: 1;
       width: 100%;
-      max-width: 960px;
       margin: 0 auto;
-      padding: 22px 16px 116px;
+      padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 20px;
     }
 
-    /* ── Interactive University Atrium Hero (Aquarium-Inspired Canvas) ─── */
+    body.has-chat main {
+      padding-bottom: 116px;
+    }
+
+    /* ── Interactive University Atrium Hero (Full-screen below navbar) ──── */
     .atrium {
       position: relative;
       width: 100%;
-      min-height: 430px;
-      border-radius: 26px;
+      flex: 1;
+      min-height: calc(100vh - 66px);
+      border-radius: 0;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200, 155, 60, 0.18), transparent 60%),
+        radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200, 155, 60, 0.16), transparent 60%),
         radial-gradient(ellipse 65% 55% at 15% 100%, rgba(166, 28, 34, 0.22), transparent 65%),
+        radial-gradient(ellipse 55% 45% at 88% 82%, rgba(45, 212, 191, 0.10), transparent 65%),
         linear-gradient(165deg, #0d2346 0%, #091933 55%, #071226 100%);
-      border: 1px solid rgba(200, 155, 60, 0.35);
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      border-bottom: 1px solid rgba(200, 155, 60, 0.35);
       box-shadow: var(--shadow-lg);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 36px 22px 30px;
+      padding: 36px 24px 40px;
       user-select: none;
-      transition: min-height 0.4s ease, padding 0.4s ease;
+      transition: min-height 0.38s ease, padding 0.38s ease, flex 0.38s ease;
     }
 
     body.has-chat .atrium {
-      min-height: 120px;
-      padding: 18px 22px;
-      border-radius: 18px;
+      flex: 0 0 auto;
+      min-height: 78px;
+      padding: 16px 24px;
+      border-radius: 0;
+      box-shadow: 0 6px 20px rgba(8, 21, 43, 0.16);
     }
 
     body.has-chat .atrium-hero-content .hero-kicker,
@@ -454,9 +463,17 @@
 
     /* ── Chat Transcript ────────────────────────────────────────────────── */
     .chat-list {
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 18px;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 12px;
+    }
+
+    body.has-chat .chat-list {
+      display: flex;
     }
 
     .msg {
@@ -763,7 +780,7 @@
       .status-pill { display: none; }
       header { padding: 11px 14px; }
       .brand-text h1 { font-size: 1.02rem; }
-      .atrium { min-height: 390px; padding: 26px 14px 22px; border-radius: 20px; }
+      .atrium { min-height: calc(100vh - 64px); padding: 28px 16px 26px; border-radius: 0; }
       .bubble { max-width: 94%; padding: 13px 14px; }
       details.citation-card summary { flex-direction: column; align-items: flex-start; gap: 6px; }
     }
@@ -927,7 +944,8 @@
         canvas.width = Math.round(state.W * state.dpr);
         canvas.height = Math.round(state.H * state.dpr);
         if (!state.nodes.length) {
-          state.nodes = spawnNodes(34);
+          const targetCount = state.W >= 1100 ? 54 : 36;
+          state.nodes = spawnNodes(targetCount);
         }
       }
 
@@ -1107,10 +1125,10 @@
             for (let j = i + 1; j < nodes.length; j++) {
               const a = nodes[i], b = nodes[j];
               const d = Math.hypot(a.x - b.x, a.y - b.y);
-              if (d < 105) {
+              if (d < 135) {
                 const sameCluster = a.cluster === b.cluster;
                 const col = CLUSTERS[a.cluster].color;
-                const alpha = (1 - d / 105) * (sameCluster ? 0.28 : 0.11);
+                const alpha = (1 - d / 135) * (sameCluster ? 0.30 : 0.12);
                 ctx.strokeStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${alpha.toFixed(3)})`;
                 ctx.beginPath();
                 ctx.moveTo(a.x, a.y);
