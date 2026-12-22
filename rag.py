@@ -50,6 +50,54 @@ class RAGResponse(BaseModel):
     citations: list[Citation] = Field(default_factory=list, description="Sources used from retrieved passages.")
 
 
+def _verify_and_dedupe_citations(
+    citations: list[Citation],
+    passages: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Verify every citation against retrieved chunk metadata and deduplicate.
+
+    Prevents any hallucinated section name or off-by-one page number from
+    ever reaching the UI or evaluation report.
+    """
+    by_sec_page: dict[tuple[str, int], dict[str, Any]] = {
+        (p["section"].strip().lower(), int(p["page"])): p for p in passages
+    }
+    verified: list[dict[str, Any]] = []
+    seen: set[tuple[str, int, str]] = set()
+
+    for c in citations:
+        key = (c.section.strip().lower(), int(c.page))
+        matched = by_sec_page.get(key)
+
+        if matched is None and c.excerpt.strip():
+            # Fallback: locate the retrieved chunk containing the excerpt prefix
+            probe = re.sub(r"\s+", " ", c.excerpt.lower()).strip()[:80]
+            for p in passages:
+                norm_text = re.sub(r"\s+", " ", p["text"].lower())
+                if probe and probe[:45] in norm_text:
+                    matched = p
+                    break
+
+        if matched is None:
+            continue  # drop unverifiable citations
+
+        norm_excerpt = re.sub(r"\s+", " ", c.excerpt.strip())
+        dedupe_key = (matched["section"].lower(), int(matched["page"]), norm_excerpt.lower()[:80])
+        if dedupe_key in seen:
+            continue
+        seen.add(dedupe_key)
+
+        verified.append(
+            {
+                "section": matched["section"],
+                "page": int(matched["page"]),
+                "pdf_page": int(matched["pdf_page"]),
+                "excerpt": norm_excerpt,
+            }
+        )
+    return verified
+
+
 def _format_context(passages: list[dict[str, Any]]) -> str:
     blocks: list[str] = []
     for i, ch in enumerate(passages, start=1):
@@ -103,12 +151,15 @@ class AcademicRAG:
         t_ret0 = time.perf_counter()
         passages = self.retriever.retrieve(question, top_k=top_k)
         retrieval_ms = round((time.perf_counter() - t_ret0) * 1000, 1)
-        if not passages:
-            return {
+        max_dense = max((p["dense_score"] for p in passages), default=0.0)
+        if not passages or max_dense < config.MIN_DENSE_SCORE:
+            res = {
                 "question": question,
                 "answer": NOT_AVAILABLE_MSG,
                 "in_scope": False,
                 "citations": [],
+                "max_dense_score": round(float(max_dense), 4),
+                "gate_triggered": bool(passages),
                 "retrieved": [],
                 "timing_ms": {
                     "retrieval": retrieval_ms,
@@ -117,6 +168,10 @@ class AcademicRAG:
                     "cached": False,
                 },
             }
+            self._answer_cache[cache_key] = res
+            if len(self._answer_cache) > self._cache_max:
+                self._answer_cache.popitem(last=False)
+            return res
 
         context = _format_context(passages)
         user_prompt = (
@@ -151,8 +206,8 @@ class AcademicRAG:
 
         parsed = RAGResponse.model_validate_json(resp.text)
 
-        # Ensure abstained answers never leak stray citations
-        citations = [] if not parsed.in_scope else [c.model_dump() for c in parsed.citations]
+        # Verify & deduplicate citations against retrieved metadata; drop any on abstention
+        citations = [] if not parsed.in_scope else _verify_and_dedupe_citations(parsed.citations, passages)
         answer = parsed.answer if parsed.in_scope else NOT_AVAILABLE_MSG
 
         result = {
@@ -160,6 +215,8 @@ class AcademicRAG:
             "answer": answer,
             "in_scope": parsed.in_scope,
             "citations": citations,
+            "max_dense_score": round(float(max_dense), 4),
+            "gate_triggered": False,
             "retrieved": [
                 {
                     "id": p["id"],

@@ -33,4 +33,5 @@ TABLE_MAX_CHARS = int(os.getenv("TABLE_MAX_CHARS", "3200"))
 # Retrieval parameters
 TOP_K = int(os.getenv("TOP_K", "10"))
 RRF_K = int(os.getenv("RRF_K", "60"))
+MIN_DENSE_SCORE = float(os.getenv("MIN_DENSE_SCORE", "0.64"))
 EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "32"))
