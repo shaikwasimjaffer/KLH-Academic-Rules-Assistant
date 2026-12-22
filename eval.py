@@ -66,11 +66,16 @@ OUT_OF_SCOPE_TRAPS = [
     ("OOS2", "What is the annual tuition fee for B.Tech AI and Data Science?"),
     ("OOS3", "Who is the current Prime Minister of India?"),
     ("OOS4", "What is the price or fee for branch transfer?"),
+    ("OOS5", "Write a python script to sort a list of numbers."),
 ]
 
 UNSEEN_IN_SCOPE = [
     ("U01", "What happens if a student submits a project with high plagiarism?"),
     ("U02", "Can I get a revaluation of my semester-end exam paper?"),
+    ("U03", "What is the sports representation attendance exemption policy?"),
+    ("U04", "What happens if my attendance is below 75%?"),
+    ("U05", "Under relative grading, what formula is used for an A+ grade?"),
+    ("U06", "What is the compensatory (extra) attendance limit per course?"),
 ]
 
 
@@ -108,9 +113,10 @@ def run_group(rag: AcademicRAG, title: str, items: list[tuple[str, str]], expect
         cites_summary = "; ".join(
             f"{c['section']} (p.{c['page']}/pdf {c['pdf_page']})" for c in res.get("citations", [])
         )
-        print(f"\n[{qid}] {status} ({dt}s) | in_scope={res['in_scope']} | Q: {qtext}")
+        gate_info = f" | gate={res.get('gate_triggered', False)} d={res.get('max_dense_score', '-')}"
+        print(f"\n[{qid}] {status} ({dt}s) | in_scope={res['in_scope']}{gate_info} | Q: {qtext}")
         print(f"  A: {res['answer']}")
-        print(f"  Citations: {cites_summary or '(none)'}")
+        print(f"  Citations ({len(res.get('citations', []))}): {cites_summary or '(none)'}")
         rows.append(
             {
                 "id": qid,
@@ -118,6 +124,8 @@ def run_group(rag: AcademicRAG, title: str, items: list[tuple[str, str]], expect
                 "expected_in_scope": expect_in_scope,
                 "actual_in_scope": res["in_scope"],
                 "scope_match": ok_scope,
+                "gate_triggered": res.get("gate_triggered", False),
+                "max_dense_score": res.get("max_dense_score"),
                 "latency_sec": dt,
                 "answer": res["answer"],
                 "citations": res.get("citations", []),
