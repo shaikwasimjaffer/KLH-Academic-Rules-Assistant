@@ -8,6 +8,7 @@ process so judges can launch and demo everything with one command:
 
 from __future__ import annotations
 
+import base64
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -15,6 +16,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from google.genai import types
 from pydantic import BaseModel, Field
 
 import config
@@ -47,6 +49,11 @@ if STATIC_DIR.exists():
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=1000)
     top_k: int = Field(default=config.TOP_K, ge=1, le=15)
+
+
+class TranscribeRequest(BaseModel):
+    audio_base64: str = Field(..., min_length=1)
+    mime_type: str = Field(default="audio/webm", max_length=100)
 
 
 @app.get("/")
@@ -84,3 +91,41 @@ def ask_question(payload: AskRequest) -> dict[str, Any]:
         return _rag_engine.ask(payload.question, top_k=payload.top_k)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/api/transcribe")
+def transcribe_audio(payload: TranscribeRequest) -> dict[str, Any]:
+    """Transcribe a voice prompt using Gemini Audio API."""
+    if _rag_engine is None:
+        raise HTTPException(status_code=503, detail="RAG engine is not initialized.")
+    try:
+        raw_b64 = payload.audio_base64.split(",")[-1].strip()
+        audio_bytes = base64.b64decode(raw_b64)
+        if not audio_bytes:
+            raise HTTPException(status_code=400, detail="Empty audio recording.")
+        if len(audio_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Audio recording too large (max 10 MB).")
+
+        mime = (payload.mime_type or "audio/webm").split(";")[0].strip().lower()
+        if not mime.startswith("audio/"):
+            mime = "audio/webm"
+
+        resp = _rag_engine.client.models.generate_content(
+            model=config.GEMINI_CHAT_MODEL,
+            contents=[
+                types.Part.from_bytes(data=audio_bytes, mime_type=mime),
+                (
+                    "Transcribe this spoken question accurately into plain English text. "
+                    "Preserve numbers, percentages, grades, and academic terms (e.g., CGPA, B.Tech, Sem-End). "
+                    "Return ONLY the transcribed question with no quotes or extra commentary. "
+                    "If no speech is audible, return an empty string."
+                ),
+            ],
+            config=types.GenerateContentConfig(temperature=0.0, max_output_tokens=256),
+        )
+        transcript = (resp.text or "").strip().strip('"').strip()
+        return {"transcript": transcript}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Voice transcription failed: {exc}") from exc

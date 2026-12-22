@@ -903,6 +903,55 @@
       font-size: 0.96rem;
       font-family: inherit;
       color: var(--text);
+    }
+
+    /* ── Voice Prompt Microphone Button ─────────────────────────────────── */
+    .mic-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .mic-btn:hover:not(:disabled) {
+      background: rgba(200, 155, 60, 0.28);
+      border-color: rgba(243, 210, 132, 0.85);
+    }
+
+    .composer .mic-btn {
+      border-color: var(--border-strong);
+      background: var(--surface-tint);
+      color: var(--navy);
+    }
+
+    .composer .mic-btn:hover:not(:disabled) {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .mic-btn.recording {
+      background: var(--crimson) !important;
+      border-color: #fca5a5 !important;
+      color: #fff !important;
+      animation: micPulse 1.15s infinite ease-in-out;
+    }
+
+    .mic-btn.transcribing {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(166, 28, 34, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(166, 28, 34, 0); }
+    }
       background: transparent;
       padding: 9px 0;
     }
@@ -963,6 +1012,13 @@
             autocomplete="off"
             required
           />
+          <button class="mic-btn" id="heroMicBtn" type="button" title="Ask with voice (Gemini Audio)" aria-label="Voice input">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </button>
           <button class="send-circle" id="heroSendBtn" type="submit" aria-label="Ask">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 19V5" />
@@ -1022,6 +1078,13 @@
         autocomplete="off"
         required
       />
+      <button class="mic-btn" id="dockMicBtn" type="button" title="Ask with voice (Gemini Audio)" aria-label="Voice input">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
+      </button>
       <button class="send-circle" id="dockSendBtn" type="submit" aria-label="Ask">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 19V5" />
@@ -1653,6 +1716,128 @@
       heroInput.focus();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
+
+    /* ── 3. Voice Prompt Input (MediaRecorder -> POST /api/transcribe) ──── */
+    const heroMicBtn = document.getElementById("heroMicBtn");
+    const dockMicBtn = document.getElementById("dockMicBtn");
+    let activeRecorder = null;
+    let activeStream = null;
+    let activeChunks = [];
+    let activeTarget = null; // { btn, input, origPlaceholder, fromHero }
+
+    function setMicIdle(target) {
+      if (!target) return;
+      target.btn.classList.remove("recording", "transcribing");
+      target.btn.disabled = false;
+      target.btn.title = "Ask with voice (Gemini Audio)";
+      target.input.placeholder = target.origPlaceholder;
+    }
+
+    function stopActiveStream() {
+      if (activeStream) {
+        activeStream.getTracks().forEach((t) => t.stop());
+        activeStream = null;
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function toggleVoiceInput(btn, inputEl, fromHero) {
+      // If currently recording, stop and send audio to /api/transcribe
+      if (activeRecorder && activeRecorder.state === "recording") {
+        activeRecorder.stop();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        const orig = inputEl.placeholder;
+        inputEl.placeholder = "Voice recording not supported in this browser.";
+        setTimeout(() => (inputEl.placeholder = orig), 2800);
+        return;
+      }
+
+      const target = { btn, input: inputEl, origPlaceholder: inputEl.placeholder, fromHero };
+      try {
+        activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch {
+        inputEl.placeholder = "Microphone permission denied. Please allow mic access.";
+        setTimeout(() => (inputEl.placeholder = target.origPlaceholder), 3000);
+        return;
+      }
+
+      const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"];
+      const mimeType = preferredTypes.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+      activeChunks = [];
+      activeTarget = target;
+      activeRecorder = mimeType ? new MediaRecorder(activeStream, { mimeType }) : new MediaRecorder(activeStream);
+
+      activeRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) activeChunks.push(ev.data);
+      };
+
+      activeRecorder.onstop = async () => {
+        const recMime = activeRecorder?.mimeType || mimeType || "audio/webm";
+        const recordedBlob = new Blob(activeChunks, { type: recMime });
+        stopActiveStream();
+        activeRecorder = null;
+
+        if (!recordedBlob.size) {
+          setMicIdle(target);
+          activeTarget = null;
+          return;
+        }
+
+        target.btn.classList.remove("recording");
+        target.btn.classList.add("transcribing");
+        target.btn.disabled = true;
+        target.input.placeholder = "Transcribing your voice via Gemini...";
+
+        try {
+          const dataUrl = await blobToBase64(recordedBlob);
+          const res = await fetch("/api/transcribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audio_base64: dataUrl, mime_type: recMime }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            target.input.placeholder = data.detail || "Voice transcription failed.";
+            setTimeout(() => setMicIdle(target), 3000);
+            activeTarget = null;
+            return;
+          }
+          const text = (data.transcript || "").trim();
+          setMicIdle(target);
+          activeTarget = null;
+          if (!text) {
+            target.input.placeholder = "No speech detected. Try again.";
+            setTimeout(() => (target.input.placeholder = target.origPlaceholder), 2600);
+            return;
+          }
+          target.input.value = text;
+          submitQuestion(text, target.fromHero);
+        } catch (err) {
+          target.input.placeholder = `Voice error: ${err.message}`;
+          setTimeout(() => setMicIdle(target), 3000);
+          activeTarget = null;
+        }
+      };
+
+      activeRecorder.start();
+      btn.classList.add("recording");
+      btn.title = "Stop recording & send";
+      inputEl.placeholder = "Listening... click mic again to send";
+    }
+
+    heroMicBtn.addEventListener("click", () => toggleVoiceInput(heroMicBtn, heroInput, true));
+    dockMicBtn.addEventListener("click", () => toggleVoiceInput(dockMicBtn, dockInput, false));
 
     loadHealth();
   </script>
