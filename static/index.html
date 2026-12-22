@@ -755,45 +755,51 @@
     }
 
     body.pdf-open .composer-wrap {
-      right: min(48vw, 720px);
+      right: min(50vw, 760px);
     }
 
-    /* ── Split-Screen Workspace + In-Tab PDF Drawer ─────────────────────── */
+    /* ── Split-Screen Workspace + Fixed Full-Height PDF Drawer ──────────── */
     .workspace {
       flex: 1;
-      display: flex;
+      display: block;
       width: 100%;
       min-height: 0;
     }
 
     .workspace main {
-      flex: 1 1 auto;
+      width: 100%;
       min-width: 0;
-      transition: width 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+      transition: margin-right 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), width 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    body.pdf-open .workspace main {
+      width: calc(100% - min(50vw, 760px));
     }
 
     .pdf-drawer {
+      position: fixed;
+      top: var(--header-h, 66px);
+      right: 0;
+      bottom: 0;
+      height: calc(100vh - var(--header-h, 66px));
       width: 0;
       opacity: 0;
+      pointer-events: none;
       overflow: hidden;
-      flex-shrink: 0;
-      position: sticky;
-      top: 66px;
-      height: calc(100vh - 66px);
       background: #1e293b;
-      border-left: 0 solid var(--border-strong);
+      border-left: 0 solid var(--gold);
       display: flex;
       flex-direction: column;
-      z-index: 35;
-      box-shadow: -10px 0 32px rgba(8, 21, 43, 0.16);
-      transition: width 0.32s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.24s ease;
+      z-index: 50;
+      box-shadow: -12px 0 36px rgba(8, 21, 43, 0.24);
+      transition: width 0.3s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.22s ease;
     }
 
     body.pdf-open .pdf-drawer {
-      width: min(48vw, 720px);
+      width: min(50vw, 760px);
       opacity: 1;
+      pointer-events: auto;
       border-left-width: 2px;
-      border-left-color: var(--gold);
     }
 
     .pdf-drawer-bar {
@@ -855,23 +861,33 @@
       border-color: rgba(200, 155, 60, 0.75);
     }
 
+    .pdf-drawer-btn.close-btn {
+      background: rgba(166, 28, 34, 0.85);
+      border-color: rgba(252, 165, 165, 0.55);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .pdf-drawer-btn.close-btn:hover {
+      background: var(--crimson);
+      border-color: #fff;
+    }
+
     .pdf-frame {
       flex: 1;
       width: 100%;
+      height: 100%;
       border: none;
       background: #fff;
+      display: block;
     }
 
     @media (max-width: 900px) {
       body.pdf-open .composer-wrap {
         right: 0;
       }
-      .pdf-drawer {
-        position: fixed;
-        top: 64px;
-        right: 0;
-        bottom: 0;
-        height: calc(100vh - 64px);
+      body.pdf-open .workspace main {
+        width: 100%;
       }
       body.pdf-open .pdf-drawer {
         width: 100vw;
@@ -1061,7 +1077,7 @@
       </div>
       <div class="pdf-drawer-actions">
         <a class="pdf-drawer-btn" id="pdfExternalLink" href="/pdf" target="_blank" rel="noopener">New Tab &#8599;</a>
-        <button class="pdf-drawer-btn" id="pdfCloseBtn" type="button" aria-label="Close PDF viewer">Close &#10005;</button>
+        <button class="pdf-drawer-btn close-btn" id="pdfCloseBtn" type="button" aria-label="Close PDF viewer">&#10005; Close</button>
       </div>
     </div>
     <iframe class="pdf-frame" id="pdfFrame" title="KLH Regulations PDF"></iframe>
@@ -1685,11 +1701,22 @@
     const pdfCloseBtn = document.getElementById("pdfCloseBtn");
     const sourcePdfBtn = document.getElementById("sourcePdfBtn");
 
+    function syncHeaderHeight() {
+      const hdr = document.querySelector("header");
+      if (hdr) {
+        document.documentElement.style.setProperty("--header-h", `${hdr.getBoundingClientRect().height}px`);
+      }
+    }
+    syncHeaderHeight();
+    window.addEventListener("resize", syncHeaderHeight);
+
     function openPdfDrawer(pdfPage = 1, docPage = null, section = "KLH_Document.pdf") {
+      syncHeaderHeight();
       const p = Number(pdfPage) || 1;
-      const url = `/pdf?v=${Date.now()}#page=${p}`;
+      // navpanes=0 hides left thumbnail strip; toolbar=0 removes Chrome PDF bar; view=FitH fits page width cleanly
+      const url = `/pdf?v=${Date.now()}#page=${p}&navpanes=0&toolbar=0&view=FitH`;
       pdfFrame.src = url;
-      pdfExternalLink.href = `/pdf#page=${p}`;
+      pdfExternalLink.href = `/pdf#page=${p}&navpanes=0&view=FitH`;
       pdfDrawerTitle.textContent = section || "KLH_Document.pdf";
       pdfDrawerSub.textContent = docPage
         ? `Printed Page ${docPage} · PDF Page ${p}`
