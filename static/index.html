@@ -1020,10 +1020,6 @@
       </div>
     </div>
     <div class="header-actions">
-      <div class="status-pill" id="statusPill">
-        <span class="status-dot"></span>
-        <span id="statusText">Indexing...</span>
-      </div>
       <button class="hdr-btn" id="sourcePdfBtn" type="button">Source PDF</button>
       <button class="hdr-btn" id="clearBtn" type="button" title="Start a new session">Clear</button>
     </div>
@@ -1455,20 +1451,7 @@
     const dockForm = document.getElementById("dockForm");
     const dockInput = document.getElementById("dockInput");
     const dockSendBtn = document.getElementById("dockSendBtn");
-    const statusText = document.getElementById("statusText");
     const clearBtn = document.getElementById("clearBtn");
-
-    async function loadHealth() {
-      try {
-        const res = await fetch("/api/health");
-        const data = await res.json();
-        statusText.textContent = data.index_loaded
-          ? `${data.chunks} chunks · ready`
-          : "Index offline";
-      } catch {
-        statusText.textContent = "Server offline";
-      }
-    }
 
     function escapeHtml(str) {
       return String(str)
@@ -1900,8 +1883,6 @@
       triggerMicClick(dockMicBtn);
       toggleVoiceInput(dockMicBtn, dockInput, false);
     });
-
-    loadHealth();
   </script>
 </body>
 </html>
