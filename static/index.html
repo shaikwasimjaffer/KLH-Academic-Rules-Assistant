@@ -97,21 +97,33 @@
 
     .brand-text h1 {
       font-family: "Newsreader", Georgia, serif;
-      font-size: 1.18rem;
+      font-size: 1.2rem;
       font-weight: 600;
       letter-spacing: -0.01em;
-      line-height: 1.15;
+      line-height: 1.1;
       color: #fff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .brand-text p {
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-      letter-spacing: 0.02em;
+    .genesis-center-logo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      pointer-events: none;
+      /* Subtle light halo so the original dark navy lettering stays crisp on the navy navbar */
+      filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.92)) drop-shadow(0 0 6px rgba(255, 255, 255, 0.25));
+    }
+
+    @media (max-width: 960px) {
+      .genesis-center-logo {
+        display: none;
+      }
     }
 
     .header-actions {
@@ -1016,9 +1028,9 @@
       </div>
       <div class="brand-text">
         <h1>KLH Academic Rules Assistant</h1>
-        <p>Y25 B.Tech. AI &amp; Data Science · Official Regulations Desk</p>
       </div>
     </div>
+    <img class="genesis-center-logo" src="/static/genesis-logo.png" alt="GENesis AI" />
     <div class="header-actions">
       <button class="hdr-btn" id="sourcePdfBtn" type="button">Source PDF</button>
       <button class="hdr-btn" id="clearBtn" type="button" title="Start a new session">Clear</button>
